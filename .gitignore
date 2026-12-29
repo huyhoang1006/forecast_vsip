@@ -1,0 +1,17 @@
+# So lieu nha may, mo hinh, nhat ky: moi may tu tao, khong day len git
+data/
+du_lieu/
+*.bak
+*.sqlite3*
+*.joblib
+*.parquet
+
+# Cau hinh rieng cua tung may va mat khau
+cau_hinh_rieng.json
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+.idea/

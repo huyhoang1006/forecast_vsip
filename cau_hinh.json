@@ -1,0 +1,30 @@
+{
+  "nha_may": {
+    "ten": "Điện mặt trời mái nhà VSIP III",
+    "ma": "VSIP3_RTS",
+    "vi_do": 11.10,
+    "kinh_do": 106.79,
+    "toa_do_da_xac_nhan": false,
+    "cong_suat_ac_mw": 12.0,
+    "cong_suat_dc_mwp": 14.0,
+    "cong_suat_da_xac_nhan": false
+  },
+  "may_chu": {
+    "dia_chi": "172.16.0.10,1433",
+    "tai_khoan": "sa",
+    "dang_nhap_windows": false,
+    "doc_lai_sau_phut": 30
+  },
+  "diem_do": {
+    "cong_suat": {"thiet_bi_giong": "RTS%", "dai_luong": "Array_active_power", "nhan_he_so_ra_mw": 0.001},
+    "buc_xa": ["RTS11.1_EMI6.Current_radiation_1", "RTS8.2_EMI6.Current_radiation_1"]
+  },
+  "lich_du_bao": {
+    "FC-01_moi_phut": 30,
+    "FC-02_gio": ["05:30", "17:00"],
+    "FC-03_gio": ["05:30", "17:00"],
+    "FC-04_thu": 2,
+    "FC-04_gio": "05:30"
+  },
+  "web": {"cong": 6002}
+}

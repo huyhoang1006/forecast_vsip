@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Solar Forecast — {{ nm.ten }}</title>
+<style>
+  :root {
+    --navy: #1f4e79; --grey: #595959; --line: #d9d9d9;
+    --bg: #f7f9fb; --ok: #548235; --warn: #c55a11; --err: #c00000;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Segoe UI, Roboto, sans-serif; margin: 0; background: var(--bg);
+         color: #222; font-size: 14px; line-height: 1.5; }
+  header { background: var(--navy); color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 4px 0 0; opacity: .75; font-size: 13px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 28px 60px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 6px;
+            padding: 20px 22px; margin-bottom: 20px; }
+  h2 { font-size: 15px; color: var(--navy); margin: 0 0 14px; font-weight: 600; }
+  h3 { font-size: 13px; color: var(--grey); margin: 18px 0 8px; font-weight: 600; }
+  label { display: block; font-size: 13px; margin-bottom: 5px; color: var(--grey); }
+  select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px;
+           font-size: 14px; background: #fff; min-width: 250px; }
+  .hang { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-end; }
+  .thuat-toan { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 10px; margin-top: 4px; }
+  .the { border: 1px solid var(--line); border-radius: 5px; padding: 11px 13px;
+         cursor: pointer; transition: .12s; background: #fff; }
+  .the:hover { border-color: var(--navy); }
+  .the input { margin-right: 7px; }
+  .the.chon { border-color: var(--navy); background: #f2f6fa; }
+  .the b { font-size: 13.5px; }
+  .the span { display: block; color: var(--grey); font-size: 12px; margin-top: 4px; }
+  button { background: var(--navy); color: #fff; border: 0; border-radius: 4px;
+           padding: 10px 22px; font-size: 14px; cursor: pointer; font-weight: 500; }
+  button:hover { background: #17405f; }
+  button:disabled { background: #9bb3c6; cursor: not-allowed; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th { background: var(--navy); color: #fff; padding: 7px 9px; text-align: left;
+       font-weight: 500; font-size: 12px; }
+  td { padding: 6px 9px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  .so { text-align: right; font-variant-numeric: tabular-nums; }
+  .nhan { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 11px;
+          font-weight: 600; }
+  .nhan-vao { background: #e3eef8; color: var(--navy); }
+  .nhan-dich { background: #e8f3e0; color: var(--ok); }
+  .chi-so { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px; margin-bottom: 16px; }
+  .o { border: 1px solid var(--line); border-radius: 5px; padding: 12px 14px; }
+  .o .ten { font-size: 11.5px; color: var(--grey); text-transform: uppercase;
+            letter-spacing: .3px; }
+  .o .gia-tri { font-size: 21px; font-weight: 600; color: var(--navy); margin-top: 3px; }
+  .o.nhan-manh { border-color: var(--navy); background: #f2f6fa; }
+  .loi { background: #fdf2f2; border-left: 4px solid var(--err); padding: 12px 15px;
+         white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12px; }
+  .luu-y { background: #fdf6f0; border-left: 4px solid var(--warn); padding: 12px 15px;
+           font-size: 13px; margin-top: 14px; }
+  .mo { color: var(--grey); font-size: 12.5px; }
+
+  .nhat-ky { background: #1e1e1e; color: #d4d4d4; border-radius: 5px; padding: 16px 18px;
+             font-family: Consolas, "Courier New", monospace; font-size: 12.5px;
+             line-height: 1.7; white-space: pre-wrap; overflow-x: auto;
+             max-height: 480px; overflow-y: auto; }
+  .nhat-ky .buoc { color: #4ec9b0; font-weight: 600; }
+  .nhat-ky .xong { color: #b5cea8; font-weight: 600; }
+  .nhat-ky .chiso { color: #ce9178; }
+  .con-tro { display: inline-block; width: 8px; height: 14px; background: #d4d4d4;
+             vertical-align: -2px; animation: nhay 1s step-end infinite; }
+  @keyframes nhay { 50% { opacity: 0; } }
+  .dang-chay { display: none; align-items: center; gap: 10px; color: var(--navy);
+               font-size: 13px; }
+  .quay { width: 15px; height: 15px; border: 2px solid var(--line);
+          border-top-color: var(--navy); border-radius: 50%;
+          animation: xoay .7s linear infinite; }
+  @keyframes xoay { to { transform: rotate(360deg); } }
+  #khoi-nhat-ky, #khoi-ket-qua { display: none; }
+  .thang { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .thang label { display: inline-flex; align-items: center; gap: 5px; margin: 0;
+                 border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px;
+                 cursor: pointer; background: #fff; font-size: 12.5px; color: #222;
+                 user-select: none; transition: .12s; }
+  .thang label:hover { border-color: var(--navy); }
+  .thang label.chon { border-color: var(--warn); background: #fdf6f0;
+                      color: var(--warn); font-weight: 600; }
+  .thang label.khoa { opacity: .4; cursor: not-allowed; background: #f4f4f4; }
+  .thang input { margin: 0; }
+  .nhanh { display: flex; gap: 8px; margin-top: 8px; }
+  .nhanh a { font-size: 12.5px; color: var(--navy); cursor: pointer;
+             text-decoration: underline; }
+  .hai-bang { display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+              align-items: start; }
+  @media (max-width: 860px) { .hai-bang { grid-template-columns: 1fr; } }
+  .bang-cuon { max-height: 420px; overflow-y: auto; border: 1px solid var(--line);
+               border-radius: 4px; }
+  .bang-cuon th { position: sticky; top: 0; }
+  .am { color: var(--err); }
+  .duong { color: var(--ok); }
+  .bieu-do { width: 100%; height: 310px; }
+  .model-dropdown { position: relative; width: min(520px, 100%); margin: 10px 0 16px; }
+  .model-dropdown > button { width: 100%; text-align: left; background: #fff; color: #222;
+    border: 1px solid var(--line); padding: 9px 38px 9px 12px; position: relative; }
+  .model-dropdown > button:hover { background: #f7f9fb; }
+  .model-dropdown > button::after { content: '▾'; position: absolute; right: 13px; color: var(--navy); }
+  .model-dropdown.mo-danh-sach > button::after { content: '▴'; }
+  .model-menu { display: none; position: absolute; z-index: 20; top: calc(100% + 4px);
+    left: 0; right: 0; max-height: 260px; overflow-y: auto; background: #fff;
+    border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 8px 22px #0002;
+    padding: 6px; }
+  .model-dropdown.mo-danh-sach .model-menu { display: block; }
+  .model-menu label { display: flex; align-items: center; gap: 9px; margin: 0;
+    padding: 8px 9px; color: #222; cursor: pointer; border-radius: 3px; }
+  .model-menu label:hover { background: #f2f6fa; }
+  .model-menu input { margin: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Solar Forecast — {{ nm.ten }}</h1>
+  <p>{{ nm.vi_do }}° N — {{ nm.kinh_do }}° E · {{ cap }} MW xoay chiều</p>
+</header>
+
+<main>
+{% if loi %}<section><div class="loi">{{ loi }}</div></section>{% endif %}
+{% if canh_bao %}<section><h2>Thông số chưa được xác nhận</h2>
+{% for c in canh_bao %}<p style="margin:4px 0">⚠ {{ c }}</p>{% endfor %}
+<p class="mo">Sửa trong tệp <b>cau_hinh.json</b> rồi chạy lại chương trình.</p></section>{% endif %}
+
+<section>
+  <h2>Dữ liệu máy chủ</h2>
+  <div class="chi-so" id="dl-chi-so"></div>
+  <div id="dl-loi"></div>
+  <div class="hang"><button type="button" id="dl-doc">Đọc ngay</button>
+    <span class="mo" id="dl-tt"></span></div>
+  <details style="margin-top:12px"><summary>Các ngày đã đọc</summary><div id="dl-bang" class="bang-cuon"></div></details>
+  <details style="margin-top:8px"><summary>Nhật ký</summary><div class="nhat-ky" id="dl-nk"></div></details>
+</section>
+
+<section>
+  <h2>1. Thuật toán huấn luyện</h2>
+  <div class="thuat-toan">
+    {% for ma, ten in thuat_toan.items() %}
+    <label class="the {% if chon.thuat_toan == ma %}chon{% endif %}">
+      <input type="radio" name="thuat_toan" value="{{ ma }}"
+             {% if chon.thuat_toan == ma %}checked{% endif %}>
+      <b>{{ ten }}</b>
+      <span>{{ giai_thich[ma] }}</span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <div class="hang" style="margin-top:18px">
+    <div>
+      <label>Bộ dữ liệu</label>
+      <select id="duong-dan">
+        {% for f in ds %}
+        <option value="{{ f.duong_dan }}">{{ f.ten }} ({{ f.kich_thuoc_mb }} MB)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <input type="hidden" id="bo-nhiet" value="1">
+    <div>
+      <label>Tên model (không được trùng)</label>
+      <input id="ten-model" maxlength="80" style="padding:8px 9px;min-width:270px"
+             placeholder="Tên model">
+    </div>
+    <div><button id="nut" type="button">Huấn luyện</button></div>
+    <div class="dang-chay" id="dang-chay">
+      <div class="quay"></div><span id="trang-thai">Đang khởi động…</span>
+    </div>
+  </div>
+
+  <div id="khoi-nhat-ky" style="display:none;margin-top:18px">
+    <h3>Quá trình chạy</h3>
+    <div class="nhat-ky" id="nhat-ky"></div>
+  </div>
+
+  {% if tom_tat %}
+  <h3 style="margin-top:22px">Chọn đúng 1 tháng đem ra chấm</h3>
+  <div class="thang" id="thang">
+    {% for t in tom_tat.thang %}
+    <label class="{% if not t.cham_duoc %}khoa{% endif %}"
+           title="{{ t.so_o_ngay }} ô ban ngày{% if not t.cham_duoc %} · chưa đủ tháng trước đó để học{% endif %}">
+      <input type="radio" name="thang_cham" value="{{ t.ma }}"
+             {% if not t.cham_duoc %}disabled{% endif %}>
+      {{ t.nhan }}
+    </label>
+    {% endfor %}
+  </div>
+  <p class="mo" style="margin-top:6px" id="tom-tat-chon"></p>
+  {% endif %}
+
+  <div class="luu-y">
+    <b>Cách chấm điểm — diễn tập lại quá khứ.</b>
+    Chỉ chọn một tháng kiểm định. Model học toàn bộ dữ liệu trước tháng đó, dự báo
+    tháng kiểm định rồi mới mở dữ liệu thật ra so. Chính model đã được chấm này sẽ
+    được lưu; dữ liệu trong và sau tháng kiểm định không được đưa vào huấn luyện.
+
+    Chỉ tính phần ban ngày với góc cao mặt trời trên 0°, vì ban đêm công suất bằng 0 và mô
+    hình nào cũng đoán đúng.
+    <div style="margin-top:8px">Cần ít nhất hai tháng số liệu mới chấm được theo tháng. Trước
+    lúc đó chương trình <b>tự huấn luyện</b> mỗi khi có ngày mới; xem kết quả ở mục 6.</div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Đánh giá model đã lưu trên dữ liệu quá khứ</h2>
+  <div class="hang">
+    <div><label>Model cần đánh giá</label><select id="dg-model"></select></div>
+    <div><button type="button" id="dg-nut">Chạy đánh giá</button></div>
+  </div>
+  <h3>Chọn tháng có dữ liệu thực để so sánh</h3>
+  <div class="thang" id="dg-thang">
+    {% if tom_tat %}{% for t in tom_tat.thang %}
+    <label><input type="checkbox" value="{{ t.ma }}"> {{ t.nhan }}</label>
+    {% endfor %}{% endif %}
+  </div>
+  <div class="nhanh" id="dg-nhanh">
+    <a data-dg="3">3 tháng cuối</a><a data-dg="6">6 tháng cuối</a>
+    <a data-dg="tat-ca">Tất cả</a><a data-dg="xoa">Bỏ chọn hết</a>
+  </div>
+  <div class="luu-y"><b>Lưu ý:</b> đây là đánh giá hồi cứu model đã lưu. Nếu model
+    đã từng học chính các tháng được chọn thì kết quả có thể lạc quan; phần rolling-origin
+    ở mục 1 mới là kiểm định ngoài mẫu theo thời gian.</div>
+  <div id="dg-ket-qua" style="margin-top:16px"></div>
+</section>
+
+<section>
+  <h2>3. Dự báo các ngày tới</h2>
+  <div class="hang">
+    <div>
+      <label>Model dùng để dự báo</label>
+      <select id="db-model" style="min-width:280px"></select>
+    </div>
+    <div><button id="nut-model-hien-tai" type="button">Xuất model hiện tại</button></div>
+    <div><a href="/tai-huong-dan-deploy-model"
+            style="display:inline-block;background:#548235;color:#fff;text-decoration:none;
+                   padding:10px 18px;border-radius:4px;font-weight:500">
+      Download hướng dẫn deploy
+    </a></div>
+    <div>
+      <label>Chức năng dự báo</label>
+      <div class="thang" id="so-ngay">
+        <label title="Dự báo 1 ngày tới, bước 15 phút"><input type="radio"
+          name="so_ngay" value="FC-02" checked> FC-02 · 1 ngày · 15 phút</label>
+        <label title="Dự báo 2 ngày tới, bước 30 phút"><input type="radio"
+          name="so_ngay" value="FC-03"> FC-03 · 2 ngày · 30 phút</label>
+        <label title="Dự báo 7 ngày tới, bước 30 phút. Từ ngày thứ tư trở đi chỉ nên xem xu thế"><input type="radio"
+          name="so_ngay" value="FC-04"> FC-04 · 7 ngày · 30 phút</label>
+        <label><input type="radio" name="so_ngay" value="3"> 3 ngày · 15 phút</label>
+        <label><input type="radio" name="so_ngay" value="5"> 5 ngày · 15 phút</label>
+      </div>
+    </div>
+    <div>
+      <label>Bắt đầu từ</label>
+      <div class="thang" id="bat-dau-tu">
+        <label><input type="radio" name="bat_dau" value="mai" checked> Ngày mai</label>
+        <label title="Gồm cả hôm nay — phần giờ đã trôi qua không còn là dự báo thật">
+          <input type="radio" name="bat_dau" value="nay"> Hôm nay</label>
+      </div>
+    </div>
+    <div><button id="nut-du-bao" type="button">Dự báo</button></div>
+    <div class="dang-chay" id="dang-chay-2">
+      <div class="quay"></div><span id="trang-thai-2">Đang gọi Open-Meteo…</span>
+    </div>
+  </div>
+
+  <div class="luu-y">
+    <b>Mục này không huấn luyện gì cả.</b> Nó nạp mô hình đã được lưu ở mục 1, lấy dự
+    báo thời tiết mới, rồi chạy. Chưa huấn luyện lần nào thì nó báo lỗi chứ không tự
+    học — mô hình đưa vào vận hành phải do bạn quyết định, không phải hệ quả phụ của
+    việc dữ liệu thay đổi. Có ngày mới thì chương trình tự học ra một mô hình <b>mới</b>,
+    nhưng chỉ dùng cho vận hành sau khi bạn phê duyệt ở mục 6.
+
+    <div style="margin-top:10px"><b>Con số ở mục 1 không áp dụng cho mục này.</b>
+    Phần trên chấm mô hình bằng bức xạ <b>đo được</b> — đó là trần của khâu đổi bức xạ
+    sang công suất. Ở đây bức xạ phải lấy từ mô hình thời tiết, nên sai số của dự báo
+    thời tiết cộng thêm vào, và phần cộng thêm đó thường lớn hơn phần còn lại nhiều lần.
+    Chỉ sau khi so với số liệu thật mới biết được con số thực.
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Theo dõi công suất realtime</h2>
+  <p class="mo">Tự cập nhật mỗi 15 phút từ thời tiết hiện tại của Open-Meteo và model
+    đang chọn. Mỗi lượt phát hành 16 điểm cho 4 giờ tới. Toàn bộ phiên bản dự báo
+    được lưu trong SQLite và tự tải lại ngay khi mở ứng dụng. Trục ngày bắt đầu lúc
+    05:00; phần trước khi hệ thống phát hành thật chỉ có đường thời tiết hồi cứu.</p>
+  <label>Model dùng để forecast realtime (chọn một)</label>
+  <div class="model-dropdown" id="rt-model-dropdown">
+    <button type="button" id="rt-model-toggle" aria-expanded="false">Đang tải danh sách model…</button>
+    <div class="model-menu" id="rt-model-list"></div>
+  </div>
+  <div class="chi-so" id="realtime-chi-so">
+    <div class="o nhan-manh"><div class="ten">Công suất dự đoán</div>
+      <div class="gia-tri" id="rt-power">—</div></div>
+    <div class="o"><div class="ten">Bức xạ</div><div class="gia-tri" id="rt-ghi">—</div></div>
+    <div class="o"><div class="ten">Nhiệt độ không khí</div>
+      <div class="gia-tri" id="rt-temp">—</div></div>
+    <div class="o"><div class="ten">Mây</div><div class="gia-tri" id="rt-cloud">—</div></div>
+  </div>
+  <div class="hang" style="gap:8px;margin-bottom:8px">
+    <button type="button" id="rt-prev" title="Xem khoảng thời gian cũ hơn">← Trước</button>
+    <button type="button" id="rt-next" title="Xem khoảng thời gian mới hơn">Sau →</button>
+    <button type="button" id="rt-zoom-in" title="Phóng to khoảng thời gian">Zoom in +</button>
+    <button type="button" id="rt-zoom-out" title="Thu nhỏ khoảng thời gian">Zoom out −</button>
+    <button type="button" id="rt-latest">Về hiện tại</button>
+    <span class="mo" id="rt-range"></span>
+  </div>
+  <div id="rt-chart" class="bieu-do"></div>
+  <input id="rt-scroll" type="range" min="0" max="0" value="0" style="width:100%"
+         aria-label="Di chuyển theo lịch sử dự đoán">
+  <p class="mo" id="rt-status">Đang lấy thời tiết hiện tại…</p>
+</section>
+
+<section id="khoi-ket-qua"></section>
+
+{% if tom_tat %}
+<section>
+  <h2>5. Dữ liệu dùng để huấn luyện</h2>
+  <div class="chi-so">
+    <div class="o"><div class="ten">Tổng số ô</div>
+      <div class="gia-tri">{{ '{:,}'.format(tom_tat.so_o) }}</div></div>
+    <div class="o"><div class="ten">Ô ban ngày</div>
+      <div class="gia-tri">{{ '{:,}'.format(tom_tat.so_o_ban_ngay) }}</div></div>
+    <div class="o"><div class="ten">Số tháng</div>
+      <div class="gia-tri">{{ tom_tat.so_thang }}</div></div>
+  </div>
+  <p class="mo">Phạm vi: {{ tom_tat.tu }} → {{ tom_tat.den }} (giờ nhà máy)</p>
+
+  <table>
+    <tr><th>Biến</th><th>Vai trò</th><th class="so">Độ phủ</th>
+        <th class="so">Nhỏ nhất</th><th class="so">Trung bình</th><th class="so">Lớn nhất</th></tr>
+    {% for b in tom_tat.bien %}
+    <tr>
+      <td>{{ b.ten }}</td>
+      <td>{% if b.la_muc_tieu %}<span class="nhan nhan-dich">mục tiêu</span>
+          {% elif b.la_dau_vao %}<span class="nhan nhan-vao">đầu vào</span>{% endif %}</td>
+      <td class="so">{{ b.do_phu }}%</td>
+      <td class="so">{{ b.nho_nhat if b.nho_nhat is not none else '—' }}</td>
+      <td class="so">{{ b.trung_binh if b.trung_binh is not none else '—' }}</td>
+      <td class="so">{{ b.lon_nhat if b.lon_nhat is not none else '—' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="luu-y">
+    Các biến không có nhãn là biến đã thu thập nhưng không đưa vào mô hình. Công suất là
+    tổng các cụm điện mặt trời; bức xạ là trung bình các cảm biến còn hoạt động.
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <h2>Lịch sử dự báo và sai số thật</h2>
+  <p class="mo">Mọi lần dự báo đều được lưu, kể cả khi không ai mở trang này. Khi máy chủ có số đo thật,
+    chương trình tự ghép vào và tính sai số.</p>
+  <div class="hang">
+    <div><label>Chức năng</label><select id="ls-cn" style="min-width:210px"><option value="">Tất cả</option>
+      <option value="FC-01">FC-01 · 4 giờ tới</option><option value="FC-02">FC-02 · 1 ngày tới</option>
+      <option value="FC-03">FC-03 · 2 ngày tới</option><option value="FC-04">FC-04 · 7 ngày tới</option>
+      <option value="TUY-CHON">Tùy chọn khác</option></select></div>
+    <div><label>Mô hình</label><select id="ls-cd" style="min-width:170px"><option value="">Tất cả</option>
+      <option value="van_hanh">Đã phê duyệt</option><option value="thu_nghiem">Chạy thử nghiệm</option></select></div>
+    <div><label>Dự báo từ ngày</label><input type="date" id="ls-tu" style="padding:7px"></div>
+    <div><label>đến ngày</label><input type="date" id="ls-den" style="padding:7px"></div>
+    <div><button type="button" id="ls-xem">Xem</button></div>
+    <div><button type="button" id="ls-csv">Tải bảng CSV</button></div>
+  </div>
+  <div id="ls-tong" style="margin-top:16px"></div>
+  <div id="ls-bang" class="bang-cuon" style="margin-top:12px"></div>
+  <div id="ls-chi-tiet" style="margin-top:16px"></div>
+  <details style="margin-top:12px"><summary>Lịch chạy tự động</summary><div id="ls-lich"></div></details>
+</section>
+
+<section id="muc-van-hanh">
+  <h2>6. Phê duyệt mô hình vận hành (FR-06)</h2>
+  <div class="luu-y">
+    Mô hình huấn luyện xong chỉ được <b>ghi nhận</b>, không tự đưa vào vận hành. Ở đây bạn
+    xem kết quả đánh giá rồi <b>phê duyệt</b> mô hình chạy chính thức cho từng chức năng.
+    Mỗi lần phê duyệt hoặc quay lại đều được ghi vào lịch sử, không bao giờ xoá. Nút
+    <b>Quay lại bản trước</b> đưa mô hình đã vận hành ngay trước đó trở lại.
+    <b>Xóa ứng viên đang chọn</b> xóa vĩnh viễn tệp mô hình (bấm hai lần để xác nhận);
+    mô hình đang vận hành thì không xóa được.
+  </div>
+  <div id="vh-noi-dung" style="margin-top:14px"><p class="mo">Đang tải…</p></div>
+</section>
+</main>
+
+<script>
+const CAP = {{ cap }};
+const $ = function (s) { return document.querySelector(s); };
+function tenModelNgauNhien() {
+  const d = new Date(), p = function (v) { return String(v).padStart(2, '0'); };
+  return 'model-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-'
+    + p(d.getHours()) + p(d.getMinutes()) + '-' + Math.random().toString(36).slice(2, 6);
+}
+$('#ten-model').value = tenModelNgauNhien();
+
+document.querySelectorAll('.the input').forEach(function (r) {
+  r.addEventListener('change', function () {
+    document.querySelectorAll('.the').forEach(function (t) { t.classList.remove('chon'); });
+    r.closest('.the').classList.add('chon');
+    capNhatNutModelHienTai();
+  });
+});
+
+function capNhatNutModelHienTai() {
+  const ma = $('#db-model').value;
+  const nut = $('#nut-model-hien-tai');
+  nut.disabled = !ma;
+  nut.title = nut.disabled ? 'Chưa chọn model dự báo' : 'Tải model đang được chọn ở mục 3';
+}
+
+$('#nut-model-hien-tai').addEventListener('click', function () {
+  const ma = $('#db-model').value;
+  if (!ma) return;
+  window.location.href = '/xuat-model-hien-tai/' + encodeURIComponent(ma);
+});
+$('#db-model').addEventListener('change', capNhatNutModelHienTai);
+capNhatNutModelHienTai();
+
+function thoat(s) {
+  return String(s).replace(/[&<>]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+  });
+}
+function thoatThuocTinh(s) {
+  return thoat(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// To mau tung dong nhat ky theo loai
+function toMau(d) {
+  const an = thoat(d);
+  if (/^\[\d\/\d\]/.test(d)) return '<span class="buoc">' + an + '</span>';
+  if (/^XONG/.test(d))       return '<span class="xong">' + an + '</span>';
+  if (/MAE .* NMAE/.test(d)) return '<span class="chiso">' + an + '</span>';
+  return an;
+}
+
+let cacDong = [];
+let maCongViec = null;      // ma cong viec gan nhat, dung cho duong dan xuat Excel
+function veNhatKy(dangChay) {
+  $('#nhat-ky').innerHTML = cacDong.map(toMau).join('\n')
+    + (dangChay ? '\n<span class="con-tro"></span>' : '');
+  const k = $('#nhat-ky');
+  k.scrollTop = k.scrollHeight;          // luon cuon xuong dong moi nhat
+}
+
+function veKetQua(kq, ma) {
+  const cs = kq.chi_so;
+  const o = function (ten, gt, manh) {
+    return '<div class="o' + (manh ? ' nhan-manh' : '') + '"><div class="ten">' + ten
+         + '</div><div class="gia-tri">' + gt + '</div></div>';
+  };
+  let h = '<h2>Kết quả — ' + thoat(kq.ten_thuat_toan) + '</h2><div class="chi-so">'
+    + o('NMAE theo ' + CAP + ' MW', cs['NMAE_%'].toFixed(2) + '%', true)
+    + o('MAE', cs.MAE.toFixed(3))
+    + o('RMSE', cs.RMSE.toFixed(3))
+    + o('Bias', (cs.Bias >= 0 ? '+' : '') + cs.Bias.toFixed(3))
+    + o('R²', cs.R2.toFixed(3))
+    + o('Số mẫu', cs.n.toLocaleString('vi-VN'))
+    + '</div><p class="mo">Biến đầu vào: ' + thoat(kq.bien_dau_vao.join(', '))
+    + ' · ' + kq.so_fold + ' lượt · chạy ' + kq.giay + ' giây</p>';
+
+  h += '<h3>Chi tiết từng lượt</h3><table><tr><th>Tháng đem ra chấm</th>'
+     + '<th class="so">Số mẫu</th><th class="so">MAE</th><th class="so">NMAE</th>'
+     + '<th class="so">Bias</th><th class="so">Độ phủ</th></tr>';
+  kq.fold.forEach(function (f) {
+    h += '<tr><td>' + thoat(f.fold) + '</td>'
+       + '<td class="so">' + f.n.toLocaleString('vi-VN') + '</td>'
+       + '<td class="so">' + f.MAE.toFixed(3) + '</td>'
+       + '<td class="so">' + f['NMAE_%'].toFixed(2) + '%</td>'
+       + '<td class="so">' + (f.Bias >= 0 ? '+' : '') + f.Bias.toFixed(3) + '</td>'
+       + '<td class="so">' + (f.do_phu * 100).toFixed(0) + '%</td></tr>';
+  });
+  h += '</table>';
+
+  // Mo hinh vua duoc ghi nhan -- day la cho duy nhat trong he thong sinh ra mo hinh
+  const ml = kq.mo_hinh_da_luu;
+  if (ml) {
+    capNhatNutModelHienTai();
+    napDanhSachModel(String(ml.tep || '').replace(/\.joblib$/i, ''));
+    $('#ten-model').value = tenModelNgauNhien();
+    h += '<div class="luu-y" style="border-left-color:#548235;background:#f4f8f0">'
+       + '<b>Đã lưu mô hình: ' + thoat(ml.tep) + '</b><br>'
+       + 'Học từ ' + Number(ml.so_mau).toLocaleString('vi-VN') + ' ô ban ngày · '
+       + thoat(String(ml.pham_vi[0]).slice(0, 10)) + ' → '
+       + thoat(String(ml.pham_vi[1]).slice(0, 10))
+       + ' · vân tay <code>' + thoat(ml.van_tay.slice(0, 16)) + '</code>'
+       + '<div style="margin-top:8px">Bảng trên là kết quả <b>chấm</b>, mô hình vừa lưu là '
+       + '<b>sản phẩm</b> — nó chỉ học dữ liệu trước tháng kiểm định và chính là model '
+       + 'vừa được chấm. Đây là mô hình mục 2 sẽ dùng để dự báo. Trạng thái: '
+       + thoat(ml.trang_thai) + '.'
+       + (ml.bo_nhiet ? '' : ' <b>Mô hình này có dùng nhiệt độ tấm pin nên KHÔNG dự báo '
+           + 'ngày mai được</b> — đặt "Nhiệt độ tấm pin = Bỏ ra" rồi huấn luyện lại.')
+       + '</div><div style="margin-top:12px"><a href="/xuat-model/'
+       + encodeURIComponent(ma) + '" style="display:inline-block;background:#1f4e79;'
+       + 'color:#fff;text-decoration:none;padding:9px 16px;border-radius:4px;'
+       + 'font-weight:500">Xuất model đã training</a>'
+       + ' <a href="/huong-dan-deploy-model" target="_blank" style="margin-left:10px">'
+       + 'Hướng dẫn deploy</a></div></div>';
+  }
+
+  h += '<div class="luu-y">Mô hình này dùng bức xạ <b>đo được</b>, nên con số '
+     + 'trên là trần khả năng của cả hệ thống chứ không phải sai số dự báo thực tế. '
+     + 'Sai số dự báo thật sẽ lớn hơn, và phần chênh lệch do chất lượng nguồn dự báo '
+     + 'thời tiết quyết định.</div>';
+
+  // ---- khoi xem chi tiet mot ngay ----
+  theoNgay = kq.theo_ngay || {};
+  const ngayCo = Object.keys(theoNgay).sort();
+  if (ngayCo.length) {
+    h += '<h3 style="margin-top:26px">Xem chi tiết một ngày</h3>'
+       + '<div class="hang" style="margin-bottom:14px"><div>'
+       + '<label>Chọn ngày</label><select id="chon-ngay">';
+    ngayCo.forEach(function (n) {
+      const g = theoNgay[n];
+      const p = n.split('-');
+      h += '<option value="' + n + '">' + p[2] + '/' + p[1] + '/' + p[0]
+         + ' — NMAE ' + g.nmae.toFixed(2).replace('.', ',') + '%</option>';
+    });
+    h += '</select></div><div class="nhanh" style="margin-bottom:6px">'
+       + '<a id="ngay-tot">Ngày tốt nhất</a><a id="ngay-te">Ngày tệ nhất</a></div></div>'
+       + '<div id="chi-tiet-ngay"></div>';
+  }
+
+  $('#khoi-ket-qua').innerHTML = h;
+  $('#khoi-ket-qua').style.display = 'block';
+
+  if (ngayCo.length) {
+    $('#chon-ngay').addEventListener('change', function () { veNgay(this.value); });
+    $('#ngay-tot').addEventListener('click', function () {
+      const n = ngayCo.reduce(function (a, b) {
+        return theoNgay[a].nmae <= theoNgay[b].nmae ? a : b; });
+      $('#chon-ngay').value = n; veNgay(n);
+    });
+    $('#ngay-te').addEventListener('click', function () {
+      const n = ngayCo.reduce(function (a, b) {
+        return theoNgay[a].nmae >= theoNgay[b].nmae ? a : b; });
+      $('#chon-ngay').value = n; veNgay(n);
+    });
+    veNgay(ngayCo[0]);
+  }
+}
+
+// ---------------------------------------------------------- chi tiet mot ngay
+let theoNgay = {};
+
+function veBieuDo(diem) {
+  const W = 620, Hh = 240, L = 46, R = 12, T = 28, B = 26;
+  const n = diem.length;
+  if (n < 2) return '';
+  let cao = 0;
+  diem.forEach(function (p) { cao = Math.max(cao, p[1], p[2]); });
+  cao = Math.max(cao * 1.1, 1);
+  const x = function (i) { return L + i * (W - L - R) / (n - 1); };
+  const y = function (v) { return T + (Hh - T - B) * (1 - v / cao); };
+  const duong = function (k) {
+    return diem.map(function (p, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(p[k]); }).join(' ');
+  };
+  const dinh = function (k) {
+    return diem.reduce(function (tot, p, i) {
+      return p[k] > diem[tot][k] ? i : tot;
+    }, 0);
+  };
+  const dinhThat = dinh(1), dinhDuBao = dinh(2);
+  const nhanDinh = function (i, k, mau, dy) {
+    const p = diem[i], xx = x(i), yy = y(p[k]);
+    const giaTri = Number(p[k]).toFixed(2).replace('.', ',') + ' MW';
+    return '<circle cx="' + xx + '" cy="' + yy + '" r="4" fill="' + mau
+      + '" stroke="#fff" stroke-width="1.5"/>'
+      + '<text x="' + xx + '" y="' + (yy + dy) + '" text-anchor="middle" font-size="10"'
+      + ' font-weight="700" fill="' + mau + '" paint-order="stroke" stroke="#fff" stroke-width="3">'
+      + giaTri + ' (' + p[0] + ')</text>';
+  };
+  let g = '<svg class="bieu-do" viewBox="0 0 ' + W + ' ' + Hh + '">';
+  for (let i = 0; i <= 4; i++) {
+    const v = cao * i / 4;
+    g += '<line x1="' + L + '" y1="' + y(v) + '" x2="' + (W - R) + '" y2="' + y(v)
+       + '" stroke="#eee"/><text x="' + (L - 6) + '" y="' + (y(v) + 4)
+       + '" font-size="10" fill="#888" text-anchor="end">' + v.toFixed(0) + '</text>';
+  }
+  diem.forEach(function (p, i) {
+    if (p[0].endsWith(':00') && parseInt(p[0], 10) % 3 === 0)
+      g += '<text x="' + x(i) + '" y="' + (Hh - 8) + '" font-size="10" fill="#888"'
+         + ' text-anchor="middle">' + p[0] + '</text>';
+  });
+  g += '<path d="' + duong(1) + '" fill="none" stroke="#1f4e79" stroke-width="2"/>'
+     + '<path d="' + duong(2) + '" fill="none" stroke="#c55a11" stroke-width="2"'
+     + ' stroke-dasharray="5 3"/>'
+     + nhanDinh(dinhThat, 1, '#1f4e79', -8)
+     + nhanDinh(dinhDuBao, 2, '#c55a11', 15)
+     + '<text x="' + (L + 6) + '" y="' + (T + 10) + '" font-size="11" fill="#1f4e79">'
+     + '&#9473; Thực tế</text>'
+     + '<text x="' + (L + 78) + '" y="' + (T + 10) + '" font-size="11" fill="#c55a11">'
+     + '&#9480;&#9480; Dự báo</text></svg>';
+  return g;
+}
+
+function veNgay(ngay, nguon, dich) {
+  nguon = nguon || theoNgay;
+  dich = dich || '#chi-tiet-ngay';
+  const g = nguon[ngay];
+  if (!g) return;
+  const so = function (v) { return v.toFixed(3).replace('.', ','); };
+  const pt = function (v) { return v.toFixed(2).replace('.', ','); };
+
+  // Bang 1 -- tong hop ca ngay
+  let b1 = '<h3>Tổng hợp cả ngày</h3><table>'
+    + '<tr><th>Chỉ số</th><th class="so">Thực tế</th><th class="so">Dự báo</th>'
+    + '<th class="so">Lệch</th></tr>'
+    + '<tr><td>Sản lượng (MWh)</td><td class="so">' + pt(g.e_that) + '</td>'
+    + '<td class="so">' + pt(g.e_du_bao) + '</td><td class="so '
+    + (g.e_du_bao - g.e_that >= 0 ? 'duong' : 'am') + '">'
+    + (g.e_du_bao - g.e_that >= 0 ? '+' : '') + pt(g.e_du_bao - g.e_that) + '</td></tr>'
+    + '<tr><td>Công suất đỉnh (MW)</td><td class="so">' + pt(g.dinh_that) + '</td>'
+    + '<td class="so">' + pt(g.dinh_du_bao) + '</td><td class="so '
+    + (g.dinh_du_bao - g.dinh_that >= 0 ? 'duong' : 'am') + '">'
+    + (g.dinh_du_bao - g.dinh_that >= 0 ? '+' : '') + pt(g.dinh_du_bao - g.dinh_that)
+    + '</td></tr>'
+    + '<tr><td>Giờ đạt đỉnh</td><td class="so">' + g.gio_dinh_that + '</td>'
+    + '<td class="so">' + g.gio_dinh_du_bao + '</td><td class="so">—</td></tr>'
+    + '<tr><td>MAE của ngày</td><td class="so">—</td><td class="so">—</td>'
+    + '<td class="so">' + so(g.mae) + ' MW</td></tr>'
+    + '<tr><td>NMAE của ngày</td><td class="so">—</td><td class="so">—</td>'
+    + '<td class="so"><b>' + pt(g.nmae) + '%</b></td></tr>'
+    + '<tr><td>Số ô ban ngày</td><td class="so">—</td><td class="so">—</td>'
+    + '<td class="so">' + g.so_o + '</td></tr></table>';
+
+  // Bang 2 -- tung o 15 phut
+  let b2 = '<h3>Từng ô 15 phút</h3><div class="bang-cuon"><table>'
+    + '<tr><th>Giờ</th><th class="so">Bức xạ</th><th class="so">Thực tế</th>'
+    + '<th class="so">Dự báo</th><th class="so">Lệch</th></tr>';
+  g.diem.forEach(function (p) {
+    const l = p[2] - p[1];
+    b2 += '<tr><td>' + p[0] + '</td>'
+        + '<td class="so">' + (p[3] === null ? '—' : p[3]) + '</td>'
+        + '<td class="so">' + so(p[1]) + '</td><td class="so">' + so(p[2]) + '</td>'
+        + '<td class="so ' + (l >= 0 ? 'duong' : 'am') + '">'
+        + (l >= 0 ? '+' : '') + so(l) + '</td></tr>';
+  });
+  b2 += '</table></div>';
+
+  $(dich).innerHTML =
+      '<div class="ngay-zoom" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0">'
+    + '<button type="button" class="ngay-zoom-in">Zoom in +</button>'
+    + '<button type="button" class="ngay-zoom-out">Zoom out &minus;</button>'
+    + '<button type="button" class="ngay-zoom-reset">To&agrave;n ng&agrave;y</button>'
+    + '<span class="ngay-zoom-khoang" style="color:#666"></span></div>'
+    + '<div class="ngay-bieu-do"></div>'
+    + '<div class="hai-bang" style="margin-top:12px">' + b1 + b2 + '</div>'
+    + '<div class="luu-y">Đây là công cụ <b>xem</b>, không phải công cụ chấm. '
+    + 'Một ngày chỉ có khoảng ' + g.so_o + ' ô ban ngày nên chỉ số của riêng nó dao '
+    + 'động rất mạnh — đo trên tháng 5/2026 thì ngày tốt nhất 2,43% còn ngày tệ nhất '
+    + '7,46%, chênh ba lần. Con số dùng để kết luận là NMAE của cả tháng ở phần trên.'
+    + '</div>';
+
+  // Phong to/thu nho bieu do theo tam cua khoang dang xem.
+  const hop = $(dich);
+  const tongDiem = g.diem.length;
+  let soDiemXem = tongDiem;
+  let diemDau = 0;
+  const soDiemToiThieu = Math.min(8, tongDiem);
+
+  function veLaiBieuDoNgay() {
+    soDiemXem = Math.max(soDiemToiThieu, Math.min(tongDiem, soDiemXem));
+    diemDau = Math.max(0, Math.min(Math.max(0, tongDiem - soDiemXem), diemDau));
+    const ds = g.diem.slice(diemDau, diemDau + soDiemXem);
+    hop.querySelector('.ngay-bieu-do').innerHTML = veBieuDo(ds);
+    const nhan = hop.querySelector('.ngay-zoom-khoang');
+    nhan.textContent = ds.length
+      ? ds[0][0] + ' \u2192 ' + ds[ds.length - 1][0] + ' \u00b7 ' + ds.length + ' diem 15 phut'
+      : '';
+    hop.querySelector('.ngay-zoom-in').disabled = soDiemXem <= soDiemToiThieu;
+    hop.querySelector('.ngay-zoom-out').disabled = soDiemXem >= tongDiem;
+    hop.querySelector('.ngay-zoom-reset').disabled = soDiemXem >= tongDiem;
+  }
+
+  hop.querySelector('.ngay-zoom-in').addEventListener('click', function () {
+    const tam = diemDau + soDiemXem / 2;
+    soDiemXem = Math.max(soDiemToiThieu, Math.ceil(soDiemXem / 2));
+    diemDau = Math.round(tam - soDiemXem / 2);
+    veLaiBieuDoNgay();
+  });
+  hop.querySelector('.ngay-zoom-out').addEventListener('click', function () {
+    const tam = diemDau + soDiemXem / 2;
+    soDiemXem = Math.min(tongDiem, soDiemXem * 2);
+    diemDau = Math.round(tam - soDiemXem / 2);
+    veLaiBieuDoNgay();
+  });
+  hop.querySelector('.ngay-zoom-reset').addEventListener('click', function () {
+    soDiemXem = tongDiem;
+    diemDau = 0;
+    veLaiBieuDoNgay();
+  });
+  veLaiBieuDoNgay();
+}
+
+function xong(dangChay) {
+  $('#nut').disabled = dangChay;
+  $('#nut').textContent = dangChay ? 'Đang chạy…' : 'Huấn luyện';
+  $('#dang-chay').style.display = dangChay ? 'flex' : 'none';
+}
+
+function xong2(dangChay) {
+  $('#nut-du-bao').disabled = dangChay;
+  $('#nut-du-bao').textContent = dangChay ? 'Đang chạy…' : 'Dự báo';
+  $('#dang-chay-2').style.display = dangChay ? 'flex' : 'none';
+}
+
+// ---------------------------------------------------------- ket qua du bao
+let buocPhutDB = 15;
+function veDuBao(kq) {
+  buocPhutDB = kq.buoc_phut || 15;
+  // v co the la null khi phia may chu gap NaN -- hien gach ngang thay vi 0,000 gia
+  const pt = function (v, n) {
+    return (v === null || v === undefined) ? '—'
+      : Number(v).toFixed(n === undefined ? 2 : n).replace('.', ',');
+  };
+  let h = '<h2>Dự báo công suất — ' + (kq.chuc_nang ? kq.chuc_nang + ' · ' : '') + kq.ngay.length + ' ngày tới · '
+        + thoat(kq.ten_thuat_toan) + '</h2>'
+        + '<div style="margin:-4px 0 16px"><a href="/xuat-excel/' + maCongViec + '" '
+        + 'style="display:inline-block;background:#548235;color:#fff;padding:9px 20px;'
+        + 'border-radius:4px;text-decoration:none;font-size:14px;font-weight:500">'
+        + '⭳ Tải Excel</a> <span class="mo" style="margin-left:10px">4 trang: tổng hợp, '
+        + 'chi tiết từng bước ' + buocPhutDB + ' phút, theo từng nguồn thời tiết, và thông tin mô hình.</span></div>';
+
+  if (kq.che_do === 'thu_nghiem') {
+    h += '<div class="luu-y"><b>CHẠY THỬ NGHIỆM</b> — mô hình nhà máy này chưa được phê duyệt '
+       + '. Không dùng kết quả này để gửi đi.</div>';
+  }
+  (kq.hieu_chinh_buc_xa || []).forEach(function (c) {
+    h += '<div class="mo">Hiệu chỉnh bức xạ: ' + thoat(c) + '</div>';
+  });
+  // canh bao he thong len TRUOC so lieu, khong giau xuong duoi
+  (kq.canh_bao || []).forEach(function (c) {
+    h += '<div class="loi">CẢNH BÁO: ' + thoat(c) + '</div>';
+  });
+
+  h += '<div class="chi-so">';
+  kq.ngay.forEach(function (n) {
+    // Voi hom nay, con so dat len truoc la phan CON LAI tu bay gio den het ngay --
+    // phan da troi qua khong con quyet dinh duoc gi trong van hanh.
+    const homNay = n.la_hom_nay && n.e_con_lai !== null && n.e_con_lai !== undefined;
+    h += '<div class="o' + (n.canh_bao ? '' : ' nhan-manh') + '">'
+       + '<div class="ten">' + (n.la_hom_nay ? 'HÔM NAY · ' : '') + thoat(n.thu) + ' '
+       + n.nhan.slice(0, 5) + '</div>'
+       + '<div class="gia-tri">' + pt(homNay ? n.e_con_lai : n.e_mwh, 1) + '</div>'
+       + '<div class="ten" style="text-transform:none">'
+       + (homNay ? 'MWh còn lại từ ' + n.gio_con_lai + ' · cả ngày ' + pt(n.e_mwh, 1)
+                 : 'MWh · đỉnh ' + pt(n.dinh_mw) + ' MW lúc ' + n.gio_dinh)
+       + '</div></div>';
+  });
+  h += '</div>';
+
+  if (kq.ngay.some(function (n) { return n.la_hom_nay; })) {
+    h += '<div class="luu-y"><b>Hôm nay không phải một phép thử công bằng.</b> '
+       + 'Với những mốc giờ đã trôi qua, Open-Meteo trả về giá trị đã hiệu chỉnh theo '
+       + 'quan trắc chứ không còn là dự báo thuần tuý — nên chúng chính xác hơn hẳn '
+       + 'dự báo thật. Đừng lấy hôm nay ra đo độ chính xác của mô hình. Con số dùng '
+       + 'được trong vận hành là phần <b>còn lại từ bây giờ đến hết ngày</b>; trong '
+       + 'bảng chi tiết và trong Excel, các mốc đã qua được đánh dấu riêng.</div>';
+  }
+
+  // bang tong hop
+  h += '<table><tr><th>Ngày</th><th class="so">Sản lượng</th><th class="so">Đỉnh</th>'
+     + '<th class="so">Giờ đỉnh</th><th class="so">Hệ số tải</th>'
+     + '<th class="so">Trời quang kt</th><th class="so">Tản giữa các mô hình</th></tr>';
+  kq.ngay.forEach(function (n) {
+    h += '<tr><td>' + thoat(n.thu) + ' ' + n.nhan + '</td>'
+       + '<td class="so">' + pt(n.e_mwh, 1) + ' MWh</td>'
+       + '<td class="so">' + pt(n.dinh_mw) + ' MW</td>'
+       + '<td class="so">' + n.gio_dinh + '</td>'
+       + '<td class="so">' + pt(n.he_so_tai, 1) + '%</td>'
+       + '<td class="so">' + pt(n.kt_tb, 3) + '</td>'
+       + '<td class="so">' + (n.tan_mwh === null ? '—' : '±' + pt(n.tan_mwh, 1) + ' MWh')
+       + '</td></tr>';
+  });
+  h += '</table>';
+
+  if (kq.moc_lich_su) {
+    const m = kq.moc_lich_su;
+    h += '<p class="mo" style="margin-top:10px">Đối chiếu lịch sử tháng '
+       + ('0' + m.thang).slice(-2) + ' (' + m.so_ngay + ' ngày đã đo): sản lượng ngày '
+       + 'trung bình <b>' + pt(m.tb, 1) + ' MWh</b>, khoảng thường gặp '
+       + pt(m.p10, 1) + '–' + pt(m.p90, 1) + ' MWh. Dự báo nằm ngoài khoảng này '
+       + 'không sai, nhưng đáng xem lại.</p>';
+  }
+
+  // nguon du bao thoi tiet
+  h += '<h3 style="margin-top:22px">Nguồn dự báo thời tiết đã dùng</h3><table>'
+     + '<tr><th>Mô hình</th><th>Trạng thái</th></tr>';
+  (kq.mo_hinh_dung || []).forEach(function (m) {
+    h += '<tr><td>' + thoat(m.ten) + '</td><td><span class="nhan nhan-dich">dùng</span>'
+       + '</td></tr>';
+  });
+  (kq.mo_hinh_loai || []).forEach(function (m) {
+    h += '<tr><td>' + thoat(m.ten) + '</td><td>loại — ' + thoat(m.ly_do) + '</td></tr>';
+  });
+  h += '</table><p class="mo">Khi chưa có gói hiệu chỉnh được phê duyệt thì hợp nhất bằng <b>trung vị</b> chứ không phải trung bình '
+     + 'cộng: một nguồn hỏng có thể lệch cả nghìn W/m², trung bình cộng sẽ cộng cái '
+     + 'hỏng đó vào kết quả chung. Bức xạ giờ được đổi sang bước 15 phút qua chỉ số '
+     + 'trời quang, không nội suy thẳng bức xạ. Lệch tâm ngày đo được: '
+     + (kq.lech_phut >= 0 ? '+' : '') + kq.lech_phut + ' phút.</p>';
+
+  // xem tung ngay
+  h += '<h3 style="margin-top:26px">Xem chi tiết một ngày</h3>'
+     + '<div class="hang" style="margin-bottom:14px"><div><label>Chọn ngày</label>'
+     + '<select id="chon-ngay-db">';
+  kq.ngay.forEach(function (n, i) {
+    h += '<option value="' + i + '">' + thoat(n.thu) + ' ' + n.nhan + '</option>';
+  });
+  h += '</select></div></div><div id="chi-tiet-db"></div>';
+
+  // ---- doi chieu voi mot ngay da qua ----
+  h += '<h3 style="margin-top:26px">Đối chiếu với một ngày đã qua</h3>'
+     + '<div class="hang" style="margin-bottom:6px">'
+     + '<div><label>Năm</label><select id="dc-nam" style="min-width:110px"></select></div>'
+     + '<div><label>Tháng</label><select id="dc-thang" style="min-width:110px"></select></div>'
+     + '<div><label>Ngày</label><select id="dc-ngay" style="min-width:110px"></select></div>'
+     + '<div><button id="dc-nut" type="button">Đối chiếu</button></div></div>'
+     + '<div class="nhanh" style="margin-bottom:10px">'
+     + '<a id="dc-nam-ngoai">Cùng ngày năm ngoái</a></div>'
+     + '<div id="dc-ket-qua"></div>'
+     + '<div class="luu-y">Đây là <b>đối chiếu tham khảo, không phải phép chấm</b>. '
+     + 'Ngày mai và một ngày đã qua là hai ngày thời tiết khác nhau — chúng lệch nhau '
+     + 'là chuyện đương nhiên và không nói lên mô hình đúng hay sai. Phép chấm thật chỉ '
+     + 'có một: chờ ngày đó xảy ra rồi so với số liệu thật. Dùng chỗ này để xem hình dạng ngày '
+     + 'mai có hợp lý không, và nó đứng ở đâu so với một ngày quang hay ngày mây đã biết.'
+     + '<div style="margin-top:8px"><b>"Cùng ngày năm ngoái"</b> là mốc đối chiếu có ý '
+     + 'nghĩa nhất: cùng ngày trong năm thì hình học mặt trời gần như trùng khớp, nên '
+     + 'mọi khác biệt còn lại đều là thời tiết chứ không phải do mặt trời đứng khác chỗ.'
+     + '</div></div>';
+
+  // Ly lich mo hinh -- thu Hai cham diem phai truy nguoc duoc chinh mo hinh nay
+  const mh = kq.mo_hinh || {};
+  h += '<h3 style="margin-top:26px">Mô hình đã dùng</h3><table>'
+     + '<tr><td>Tệp</td><td>' + thoat(mh.tep || '—') + '</td></tr>'
+     + '<tr><td>Dữ liệu từ lúc huấn luyện</td><td>' + (mh.du_lieu_da_doi
+         ? '<span class="nhan" style="background:#fdf0e3;color:#c55a11">đã thay đổi — '
+           + 'mô hình vẫn giữ nguyên</span>'
+         : '<span class="nhan nhan-dich">không đổi</span>') + '</td></tr>'
+     + '<tr><td>Huấn luyện lúc</td><td>'
+     + thoat(String(mh.huan_luyen_luc || '').slice(0, 19).replace('T', ' ')) + ' UTC</td></tr>'
+     + '<tr><td>Học từ</td><td>' + Number(mh.so_mau || 0).toLocaleString('vi-VN')
+     + ' ô ban ngày · ' + thoat(String((mh.pham_vi || ['', ''])[0]).slice(0, 10))
+     + ' → ' + thoat(String((mh.pham_vi || ['', ''])[1]).slice(0, 10)) + '</td></tr>'
+     + '<tr><td>Vân tay dữ liệu</td><td style="font-family:Consolas,monospace">'
+     + thoat(String(mh.van_tay || '').slice(0, 32)) + '</td></tr>'
+     + '<tr><td>Phê duyệt</td><td>' + thoat(mh.trang_thai || '—') + '</td></tr></table>'
+     + '<p class="mo">Vân tay tính từ <b>nội dung</b> tập huấn luyện, danh sách biến và '
+     + 'thuật toán. Nó chỉ để <b>báo</b>, không để kích hoạt: dữ liệu đổi thì hiện dòng '
+     + 'nhắc, còn huấn luyện lại hay không là quyết định của bạn ở mục 1. '
+     + 'Thứ Hai chấm điểm, hãy đối chiếu vân tay này để chắc chắn đang chấm đúng mô '
+     + 'hình đã sinh ra dự báo.</p>';
+
+  h += '<div class="luu-y"><b>' + thoat(kq.ten_thuat_toan) + '</b> — đúng thuật toán '
+     + 'đã chọn ở mục 1 · đầu vào: ' + thoat((kq.bien_dau_vao || []).join(', '))
+     + ' · học từ ' + Number(kq.so_mau_huan_luyen).toLocaleString('vi-VN')
+     + ' ô ban ngày'
+     + (kq.so_vong_lap ? ' · ' + kq.so_vong_lap + ' vòng lặp' : '') + '.'
+     + '<div style="margin-top:8px">Đây là mô hình đã lưu từ lần bấm <b>Huấn luyện</b> ở '
+     + 'mục 1 — nạp lên rồi chạy, không huấn luyện lại lần nào. Mô hình đó được khớp '
+     + 'trên toàn bộ lịch sử chứ không phải một lượt gốc trượt: mỗi lượt gốc trượt cố '
+     + 'tình không được nhìn tháng đem ra chấm, dùng nó đi dự báo là tự bỏ mất phần dữ '
+     + 'liệu mới nhất.</div>'
+     + '<div style="margin-top:8px">Đây là dự báo dựa trên bức xạ <b>NWP</b>, không '
+     + 'phải bức xạ đo được — sai số thực sẽ lớn hơn con số ở mục 1 và chỉ biết được '
+     + 'sau khi so với số liệu thật.</div></div>';
+
+  $('#khoi-ket-qua').innerHTML = h;
+  $('#khoi-ket-qua').style.display = 'block';
+  ngayDuBao = kq.ngay;
+  $('#chon-ngay-db').addEventListener('change', function () { veNgayDuBao(this.value); });
+  veNgayDuBao(0);
+  dungBoChonNgay();
+}
+
+// ------------------------------------------------- doi chieu voi ngay da qua
+const LICH = {{ (tom_tat.lich if tom_tat else {}) | tojson }};
+
+function dungBoChonNgay() {
+  const nam = Object.keys(LICH).sort();
+  if (!nam.length) {
+    $('#dc-ket-qua').innerHTML = '<p class="mo">Bộ dữ liệu chưa có ngày nào đủ dữ '
+      + 'liệu ban ngày để đối chiếu.</p>';
+    return;
+  }
+  const dat = function (sel, ds, chon) {
+    sel.innerHTML = ds.map(function (v) {
+      return '<option value="' + v + '"' + (v === chon ? ' selected' : '') + '>'
+           + v + '</option>'; }).join('');
+  };
+  dat($('#dc-nam'), nam, nam[nam.length - 1]);
+
+  function capThang() {
+    const t = Object.keys(LICH[$('#dc-nam').value]).sort();
+    dat($('#dc-thang'), t, t[t.length - 1]);
+    capNgay();
+  }
+  function capNgay() {
+    const ds = LICH[$('#dc-nam').value][$('#dc-thang').value] || [];
+    dat($('#dc-ngay'), ds, ds[0]);
+  }
+  $('#dc-nam').addEventListener('change', capThang);
+  $('#dc-thang').addEventListener('change', capNgay);
+  capThang();
+
+  $('#dc-nut').addEventListener('click', function () {
+    chonNgayDoiChieu($('#dc-nam').value + '-' + $('#dc-thang').value
+                     + '-' + $('#dc-ngay').value);
+  });
+
+  // Cung ngay nam ngoai: hinh hoc mat troi trung khop nen chenh lech con lai
+  // deu la thoi tiet. Neu ngay do khong co du lieu thi tim ngay gan nhat trong
+  // cung thang chu khong im lang bo qua.
+  $('#dc-nam-ngoai').addEventListener('click', function () {
+    const n = ngayDuBao[parseInt($('#chon-ngay-db').value, 10)];
+    const p = n.ngay.split('-');
+    const y = String(parseInt(p[0], 10) - 1);
+    if (!LICH[y] || !LICH[y][p[1]]) {
+      $('#dc-ket-qua').innerHTML = '<div class="luu-y">Không có dữ liệu tháng '
+        + p[1] + '/' + y + ' để đối chiếu.</div>';
+      return;
+    }
+    const ds = LICH[y][p[1]];
+    const gan = ds.reduce(function (a, b) {
+      return Math.abs(+a - +p[2]) <= Math.abs(+b - +p[2]) ? a : b; });
+    $('#dc-nam').value = y; $('#dc-nam').dispatchEvent(new Event('change'));
+    $('#dc-thang').value = p[1]; $('#dc-thang').dispatchEvent(new Event('change'));
+    $('#dc-ngay').value = gan;
+    chonNgayDoiChieu(y + '-' + p[1] + '-' + gan);
+  });
+}
+
+async function chonNgayDoiChieu(ngay) {
+  $('#dc-ket-qua').innerHTML = '<p class="mo">Đang đọc dữ liệu ngày ' + ngay + '…</p>';
+  let qk;
+  try {
+    const r = await fetch('/ngay-qua-khu', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ duong_dan: $('#duong-dan').value, ngay: ngay }),
+    });
+    qk = await r.json();
+  } catch (e) {
+    $('#dc-ket-qua').innerHTML = '<div class="loi">Không đọc được: ' + thoat(e) + '</div>';
+    return;
+  }
+  if (qk.loi) {
+    $('#dc-ket-qua').innerHTML = '<div class="loi">' + thoat(qk.loi) + '</div>';
+    return;
+  }
+  veDoiChieu(ngayDuBao[parseInt($('#chon-ngay-db').value, 10)], qk);
+}
+
+function veDoiChieu(db, qk) {
+  const pt = function (v, n) {
+    return (v === null || v === undefined) ? '—'
+      : Number(v).toFixed(n === undefined ? 2 : n).replace('.', ',');
+  };
+  // Ghep hai ngay theo GIO TRONG NGAY chu khong theo chi so mang: hai ngay co the
+  // co so o khac nhau (SCADA mat mot doan), ghep theo chi so se lam lech ca duong.
+  const mA = {}, mB = {};
+  db.diem.forEach(function (p) { mA[p[0]] = [p[1], p[2]]; });
+  qk.diem.forEach(function (p) { mB[p[0]] = [p[1], p[2]]; });
+  const gio = Object.keys(mA).filter(function (g) { return mB[g] !== undefined; }).sort();
+  if (gio.length < 4) {
+    $('#dc-ket-qua').innerHTML = '<div class="luu-y">Hai ngày không đủ mốc giờ '
+      + 'trùng nhau để vẽ.</div>';
+    return;
+  }
+  // chi ve khung co nang o it nhat mot trong hai ngay
+  const kh = gio.filter(function (g) {
+    return (mA[g][1] || 0) > 5 || (mB[g][1] || 0) > 5; });
+  const tr = kh.length > 6 ? kh : gio;
+
+  const tenA = 'Dự báo ' + db.nhan, tenB = 'Thực tế ' + qk.ngay.split('-').reverse().join('/');
+  const cs = tr.map(function (g) { return [g, mA[g][0], mB[g][0]]; });
+  const bx = tr.map(function (g) { return [g, mA[g][1], mB[g][1]]; });
+
+  let bang = '<table style="margin-top:14px"><tr><th>Chỉ số</th><th class="so">'
+    + thoat(tenA) + '</th><th class="so">' + thoat(tenB) + '</th>'
+    + '<th class="so">Lệch</th></tr>';
+  const dong = function (ten, a, b, n, dv) {
+    const l = (a === null || b === null) ? null : a - b;
+    return '<tr><td>' + ten + '</td><td class="so">' + pt(a, n) + dv + '</td>'
+      + '<td class="so">' + pt(b, n) + dv + '</td><td class="so '
+      + (l === null ? '' : (l >= 0 ? 'duong' : 'am')) + '">'
+      + (l === null ? '—' : (l >= 0 ? '+' : '') + pt(l, n) + dv) + '</td></tr>';
+  };
+  bang += dong('Sản lượng', db.e_mwh, qk.e_mwh, 1, ' MWh')
+        + dong('Công suất đỉnh', db.dinh_mw, qk.dinh_mw, 2, ' MW')
+        + '<tr><td>Giờ đạt đỉnh</td><td class="so">' + db.gio_dinh + '</td>'
+        + '<td class="so">' + (qk.gio_dinh || '—') + '</td><td class="so">—</td></tr>'
+        + dong('Chỉ số trời quang', db.kt_tb, qk.kt_tb, 3, '')
+        + '</table>'
+        + (qk.so_o_thieu ? '<p class="mo">Ngày quá khứ này thiếu ' + qk.so_o_thieu
+            + ' ô ban ngày — đường thực tế sẽ đứt đoạn ở đó.</p>' : '');
+
+  $('#dc-ket-qua').innerHTML =
+      '<h3 style="margin-top:14px">Bức xạ (W/m²)</h3>'
+    + veHaiDuong(bx, tenA, tenB, 0)
+    + '<h3>Công suất (MW)</h3>'
+    + veHaiDuong(cs, tenA, tenB, 1)
+    + bang;
+}
+
+function veHaiDuong(diem, tenA, tenB, soLe) {
+  const W = 900, Hh = 250, L = 52, R = 14, T = 22, B = 26;
+  const n = diem.length;
+  if (n < 2) return '';
+  let cao = 0;
+  diem.forEach(function (p) {
+    cao = Math.max(cao, p[1] === null ? 0 : p[1], p[2] === null ? 0 : p[2]); });
+  cao = Math.max(cao * 1.12, soLe ? 1 : 50);
+  const x = function (i) { return L + i * (W - L - R) / (n - 1); };
+  const y = function (v) { return T + (Hh - T - B) * (1 - v / cao); };
+  // Ngat duong khi gap o thieu thay vi noi thang qua -- noi thang se ve ra mot doan
+  // di len muot ma khong he co that.
+  const duong = function (k) {
+    let s = '', but = false;
+    diem.forEach(function (p, i) {
+      if (p[k] === null || p[k] === undefined) { but = false; return; }
+      s += (but ? 'L' : 'M') + x(i) + ' ' + y(p[k]) + ' '; but = true;
+    });
+    return s;
+  };
+  let g = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;height:250px">';
+  for (let i = 0; i <= 4; i++) {
+    const v = cao * i / 4;
+    g += '<line x1="' + L + '" y1="' + y(v) + '" x2="' + (W - R) + '" y2="' + y(v)
+       + '" stroke="#eee"/><text x="' + (L - 6) + '" y="' + (y(v) + 4)
+       + '" font-size="10" fill="#888" text-anchor="end">'
+       + v.toFixed(soLe) + '</text>';
+  }
+  diem.forEach(function (p, i) {
+    if (p[0].endsWith(':00') && parseInt(p[0], 10) % 2 === 0)
+      g += '<text x="' + x(i) + '" y="' + (Hh - 8) + '" font-size="10" fill="#888"'
+         + ' text-anchor="middle">' + p[0] + '</text>';
+  });
+  g += '<path d="' + duong(2) + '" fill="none" stroke="#595959" stroke-width="1.8"'
+     + ' stroke-dasharray="5 3"/>'
+     + '<path d="' + duong(1) + '" fill="none" stroke="#1f4e79" stroke-width="2.2"/>'
+     + '<text x="' + L + '" y="13" font-size="11" fill="#1f4e79">&#9473; '
+     + thoat(tenA) + '</text>'
+     + '<text x="' + (L + 190) + '" y="13" font-size="11" fill="#595959">'
+     + '&#9480;&#9480; ' + thoat(tenB) + '</text></svg>';
+  return g;
+}
+
+let ngayDuBao = [];
+
+function veNgayDuBao(i) {
+  const n = ngayDuBao[i];
+  if (!n) return;
+  const so = function (v) { return Number(v).toFixed(3).replace('.', ','); };
+
+  // chi ve khung gio co nang, ban dem khong co gi de xem
+  const sang = n.diem.filter(function (p) { return p[2] > 5; });
+  const diem = sang.length > 4 ? sang : n.diem;
+
+  let b = '<div class="bang-cuon" style="max-height:520px"><table>'
+        + '<tr><th>Giờ</th><th class="so">Bức xạ dự báo</th>'
+        + '<th class="so">Chỉ số trời quang</th><th class="so">Công suất</th>'
+        + '<th class="so">Sản lượng ô</th></tr>';
+  diem.forEach(function (p) {
+    // moc da troi qua lam mo di, de khong ai nham no voi phan con o phia truoc
+    const qua = p[4] === 1;
+    b += '<tr' + (qua ? ' style="opacity:.45"' : '') + '><td>' + p[0]
+       + (qua ? ' <span class="mo">(đã qua)</span>' : '') + '</td>'
+       + '<td class="so">' + p[2] + ' W/m²</td>'
+       + '<td class="so">' + so(p[3]) + '</td>'
+       + '<td class="so"><b>' + so(p[1]) + '</b> MW</td>'
+       + '<td class="so">' + so(p[1] * buocPhutDB / 60) + ' MWh</td></tr>';
+  });
+  b += '</table></div>';
+
+  $('#chi-tiet-db').innerHTML =
+      veBieuDoDuBao(diem)
+    + '<div class="hai-bang" style="margin-top:12px">'
+    + '<div>' + b + '</div>'
+    + '<div><h3 style="margin-top:0">Từng nguồn thời tiết nói gì</h3><table>'
+    + '<tr><th>Mô hình</th><th class="so">Sản lượng ngày</th></tr>'
+    + Object.keys(n.e_theo_mo_hinh).map(function (k) {
+        return '<tr><td>' + thoat(k) + '</td><td class="so">'
+             + Number(n.e_theo_mo_hinh[k]).toFixed(1).replace('.', ',')
+             + ' MWh</td></tr>'; }).join('')
+    + '<tr><td><b>Trung vị (dùng)</b></td><td class="so"><b>'
+    + Number(n.e_mwh).toFixed(1).replace('.', ',') + ' MWh</b></td></tr></table>'
+    + '<p class="mo" style="margin-top:10px">Khoảng cách giữa các mô hình là thước đo '
+    + 'độ tin cậy sẵn có duy nhất trước khi ngày đó xảy ra. Các mô hình đồng thuận '
+    + 'thì thường là ngày trời quang; tản rộng thì thường là ngày nhiều mây rời rạc, '
+    + 'và đó là loại ngày dự báo hay sai nhất.</p>'
+    + (n.canh_bao ? '<div class="luu-y">' + thoat(n.canh_bao) + '</div>' : '')
+    + '</div></div>';
+}
+
+function veBieuDoDuBao(diem) {
+  const W = 620, Hh = 250, L = 46, R = 40, T = 14, B = 26;
+  const n = diem.length;
+  if (n < 2) return '';
+  let capP = 1, capG = 1;
+  diem.forEach(function (p) { capP = Math.max(capP, p[1]); capG = Math.max(capG, p[2]); });
+  capP = Math.max(capP * 1.15, 5); capG = Math.max(capG * 1.15, 100);
+  const x = function (i) { return L + i * (W - L - R) / (n - 1); };
+  const yP = function (v) { return T + (Hh - T - B) * (1 - v / capP); };
+  const yG = function (v) { return T + (Hh - T - B) * (1 - v / capG); };
+  let g = '<svg class="bieu-do" viewBox="0 0 ' + W + ' ' + Hh + '">';
+  for (let i = 0; i <= 4; i++) {
+    const v = capP * i / 4;
+    g += '<line x1="' + L + '" y1="' + yP(v) + '" x2="' + (W - R) + '" y2="' + yP(v)
+       + '" stroke="#eee"/><text x="' + (L - 6) + '" y="' + (yP(v) + 4)
+       + '" font-size="10" fill="#1f4e79" text-anchor="end">' + v.toFixed(0) + '</text>'
+       + '<text x="' + (W - R + 6) + '" y="' + (yP(v) + 4) + '" font-size="10"'
+       + ' fill="#c55a11">' + (capG * i / 4).toFixed(0) + '</text>';
+  }
+  diem.forEach(function (p, i) {
+    if (p[0].endsWith(':00') && parseInt(p[0], 10) % 2 === 0)
+      g += '<text x="' + x(i) + '" y="' + (Hh - 8) + '" font-size="10" fill="#888"'
+         + ' text-anchor="middle">' + p[0] + '</text>';
+  });
+  g += '<path d="' + diem.map(function (p, i) {
+         return (i ? 'L' : 'M') + x(i) + ' ' + yG(p[2]); }).join(' ')
+     + '" fill="none" stroke="#c55a11" stroke-width="1.6" stroke-dasharray="5 3"/>'
+     + '<path d="' + diem.map(function (p, i) {
+         return (i ? 'L' : 'M') + x(i) + ' ' + yP(p[1]); }).join(' ')
+     + '" fill="none" stroke="#1f4e79" stroke-width="2.2"/>'
+     + '<text x="' + (L + 6) + '" y="' + (T + 10) + '" font-size="11" fill="#1f4e79">'
+     + '&#9473; Công suất (MW, trục trái)</text>'
+     + '<text x="' + (L + 190) + '" y="' + (T + 10) + '" font-size="11" fill="#c55a11">'
+     + '&#9480;&#9480; Bức xạ (W/m², trục phải)</text></svg>';
+  return g;
+}
+
+// ---------------------------------------------------------- chay mot cong viec
+// Dung chung cho ca hai nut. Ca hai cung day nhat ky qua SSE nen giao dien khong
+// phai biet ben duoi la huan luyen hay du bao.
+async function chayCongViec(url, ct, datTrangThai, ketThuc, ve) {
+  cacDong = [];
+  $('#khoi-nhat-ky').style.display = 'block';
+  $('#khoi-ket-qua').style.display = 'none';
+  veNhatKy(true);
+  ketThuc(true);
+
+  let ma;
+  try {
+    const r = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ct),
+    });
+    const khoiDong = await r.json();
+    if (!r.ok || khoiDong.loi) throw new Error(khoiDong.loi || ('HTTP ' + r.status));
+    ma = khoiDong.ma;
+    maCongViec = ma;                 // de nut xuat Excel lay dung ket qua nay
+  } catch (e) {
+    cacDong.push('Không gọi được máy chủ: ' + e);
+    veNhatKy(false); ketThuc(false); return;
+  }
+
+  const es = new EventSource('/tien-do/' + ma);
+  es.onmessage = function (ev) {
+    const g = JSON.parse(ev.data);
+    if (g.dong !== undefined) {
+      cacDong.push(g.dong);
+      veNhatKy(true);
+      datTrangThai(g.dong);
+      return;
+    }
+    if (g.xong) {
+      es.close();
+      veNhatKy(false);
+      ketThuc(false);
+      if (g.loi) {
+        $('#khoi-ket-qua').innerHTML = '<div class="loi">' + thoat(g.loi) + '</div>';
+        $('#khoi-ket-qua').style.display = 'block';
+      } else if (g.ket_qua) {
+        ve(g.ket_qua, ma);
+      }
+    }
+  };
+  es.onerror = function () {
+    es.close();
+    cacDong.push('Mất kết nối tới máy chủ.');
+    veNhatKy(false); ketThuc(false);
+  };
+}
+
+// ---- chon thang dem ra cham ----
+const oThang = function () {
+  return Array.from(document.querySelectorAll('#thang input:not([disabled])'));
+};
+function thangDaChon() {
+  return oThang().filter(function (o) { return o.checked; })
+                 .map(function (o) { return o.value; });
+}
+function capNhatThang() {
+  oThang().forEach(function (o) {
+    o.closest('label').classList.toggle('chon', o.checked);
+  });
+  const n = thangDaChon().length;
+  const t = $('#tom-tat-chon');
+  if (t) {
+    t.textContent = n === 0 ? 'Chưa chọn tháng nào.'
+      : 'Model sẽ học toàn bộ dữ liệu trước ' + thangDaChon()[0]
+        + ', chấm trên tháng này và lưu đúng model vừa được chấm.';
+  }
+}
+document.querySelectorAll('#thang input').forEach(function (o) {
+  o.addEventListener('change', capNhatThang);
+});
+// Khong chon mac dinh: nguoi dung quyet dinh ro thang nao dung de cham.
+capNhatThang();
+
+$('#nut').addEventListener('click', function () {
+  const ct = {
+    duong_dan: $('#duong-dan').value,
+    thuat_toan: document.querySelector('input[name=thuat_toan]:checked').value,
+    so_fold: 3,
+    bo_nhiet: $('#bo-nhiet').value === '1',
+    ten_mo_hinh: $('#ten-model').value.trim(),
+    thang_cham: thangDaChon(),
+  };
+  if (ct.thang_cham.length !== 1) {
+    cacDong = ['Mỗi lần huấn luyện phải chọn đúng 1 tháng để chấm.'];
+    $('#khoi-nhat-ky').style.display = 'block';
+    veNhatKy(false); return;
+  }
+  $('#trang-thai').textContent = 'Đang khởi động…';
+  chayCongViec('/bat-dau', ct, function (d) {
+    if (/^\[\d\/\d\]/.test(d)) $('#trang-thai').textContent = d.trim();
+    else if (/hoc .* mau/.test(d)) $('#trang-thai').textContent = 'Đang huấn luyện…';
+  }, xong, veKetQua);
+});
+
+// to dam lua chon dang bat, dung mot kieu voi day chon thang o tren
+function capNhatSoNgay() {
+  document.querySelectorAll('#so-ngay input, #bat-dau-tu input').forEach(function (o) {
+    o.closest('label').classList.toggle('chon', o.checked);
+  });
+}
+document.querySelectorAll('#so-ngay input, #bat-dau-tu input').forEach(function (o) {
+  o.addEventListener('change', capNhatSoNgay);
+});
+capNhatSoNgay();
+
+$('#nut-du-bao').addEventListener('click', function () {
+  if (!$('#db-model').value && !rtCatalog.some(function (m) { return m.dang_van_hanh; })) {
+    $('#trang-thai-2').textContent = 'Chưa có mô hình được phê duyệt — phê duyệt ở mục 6 hoặc chọn một model để chạy thử nghiệm.';
+    return;
+  }
+  $('#trang-thai-2').textContent = 'Đang khởi động…';
+  chayCongViec('/du-bao-tuong-lai', {
+    duong_dan: $('#duong-dan').value,
+    model_id: $('#db-model').value,
+    chuc_nang: document.querySelector('#so-ngay input:checked').value,
+    so_ngay: parseInt(document.querySelector('#so-ngay input:checked').value, 10) || 3,
+    gom_hom_nay:
+      document.querySelector('input[name=bat_dau]:checked').value === 'nay',
+  }, function (d) {
+    const m = d.match(/^BUOC (\d\/\d) -- (.+)$/);
+    if (m) $('#trang-thai-2').textContent = m[1] + ' ' + m[2];
+  }, xong2, veDuBao);
+});
+
+// ---------------------------------------------------------- realtime 15 phut
+let rtTatCa = [], rtSoDiem = 96, rtBatDau = 0, rtDaDatHomNay = false;
+let rtModelLines = [], rtCatalog = [];
+
+function veRealtime(ds) {
+  if (!ds.length) return '<p class="mo">Chưa có điểm realtime.</p>';
+  const W = 1000, Hh = 310, L = 54, R = 58, T = 20, B = 82;
+  const pw = W - L - R, ph = Hh - T - B;
+  const x = function (i) { return L + (ds.length === 1 ? pw / 2 : i * pw / (ds.length - 1)); };
+  const yP = function (v) { return T + ph - Math.max(0, Math.min(CAP, v)) / CAP * ph; };
+  const path = function (ten) {
+    let batDau = true;
+    return ds.map(function (d, i) {
+      if (d[ten] === null || d[ten] === undefined) { batDau = true; return ''; }
+      const lenh = batDau ? 'M' : 'L'; batDau = false;
+      return lenh + x(i).toFixed(1) + ' ' + yP(d[ten]).toFixed(1);
+    }).join(' ');
+  };
+  const cham = function (ten, mau) {
+    return ds.map(function (d, i) {
+      if (d[ten] === null || d[ten] === undefined) return '';
+      const ghi = d[ten + 'Ghi'];
+      const tip = String(d.time).replace('T', ' ').slice(0, 16)
+        + ' | Công suất: ' + Number(d[ten]).toFixed(2) + ' MW'
+        + ' | Bức xạ: ' + (ghi === null || ghi === undefined ? '—'
+          : Number(ghi).toFixed(0) + ' W/m²');
+      return '<circle cx="' + x(i).toFixed(1) + '" cy="' + yP(d[ten]).toFixed(1)
+        + '" r="4" fill="' + mau + '" stroke="#fff" stroke-width="1.2"'
+        + ' style="cursor:help"><title>' + tip + '</title></circle>';
+    }).join('');
+  };
+  let g = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" height="310" role="img"'
+    + ' aria-label="Biểu đồ công suất realtime"><rect x="' + L + '" y="' + T
+    + '" width="' + pw + '" height="' + ph + '" fill="#fafbfc" stroke="#d9d9d9"/>';
+  [0, .25, .5, .75, 1].map(function (t) { return +(t * CAP).toFixed(1); }).forEach(function (v) {
+    const y = yP(v); g += '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + y
+      + '" y2="' + y + '" stroke="#e8e8e8"/><text x="' + (L-8) + '" y="' + (y+4)
+      + '" text-anchor="end" font-size="11">' + v + '</text>'; });
+  g += '<path d="' + path('updated') + '" fill="none" stroke="#2e8b57" stroke-width="2.5"/>'
+    + cham('updated', '#2e8b57');
+  rtModelLines.forEach(function (m, row) {
+    g += '<path d="' + path(m.key) + '" fill="none" stroke="' + m.color
+      + '" stroke-width="2.5"/>' + cham(m.key, m.color);
+    const idx = ds.map(function(d,i){return d[m.key] == null ? -1 : i;})
+      .filter(function(i){return i >= 0;});
+    if (idx.length) {
+      const doan=[]; let a=idx[0], b=idx[0];
+      idx.slice(1).forEach(function (v) { if (v === b+1) b=v; else {doan.push([a,b]); a=b=v;} });
+      doan.push([a,b]);
+      doan.forEach(function (ab, j) {
+        const xa=x(ab[0]), xb=x(ab[1]), yy=T+ph+29+row*17;
+        g += '<line x1="'+xa+'" x2="'+Math.max(xa+5,xb)+'" y1="'+yy+'" y2="'+yy
+          +'" stroke="'+m.color+'" stroke-width="12"/>';
+        if (j===0) g += '<text x="'+(xa+4)+'" y="'+(yy+4)
+          +'" font-size="10" fill="#fff">'+thoat(m.name)+'</text>';
+      });
+    }
+  });
+  let iHienTai = -1, bayGio = Date.now();
+  ds.forEach(function (d, i) { if (new Date(d.time).getTime() <= bayGio) iHienTai = i; });
+  if (iHienTai >= 0 && iHienTai < ds.length - 1) {
+    const xNow = x(iHienTai);
+    g += '<line x1="' + xNow + '" x2="' + xNow + '" y1="' + T + '" y2="' + (T+ph)
+      + '" stroke="#c00000" stroke-width="1.5"/><text x="' + (xNow+4) + '" y="'
+      + (T+13) + '" fill="#c00000" font-size="10">Hiện tại</text>';
+  }
+  ds.forEach(function (d, i) {
+    if (i === 0 || i === ds.length - 1 || i % Math.max(1, Math.ceil(ds.length / 6)) === 0) {
+      const nhan = String(d.time).slice(11, 16);
+      g += '<text x="' + x(i) + '" y="' + (Hh-12) + '" text-anchor="middle" font-size="11">'
+        + nhan + '</text>'; }
+  });
+  let chuGiai = '<text x="' + (L+8) + '" y="14" fill="#2e8b57" font-size="11">'
+    + '━ Thời tiết hồi cứu/cập nhật</text>';
+  rtModelLines.forEach(function (m, i) {
+    chuGiai += '<text x="' + (L+210+i*150) + '" y="14" fill="' + m.color
+      + '" font-size="11">━ ' + thoat(m.name) + '</text>';
+  });
+  return g + chuGiai + '<text x="' + L + '" y="' + (T+ph+16)
+    + '" font-size="10">Model theo khoảng:</text></svg>';
+}
+
+function napChuoiRealtime(dsKetQua) {
+  const map = {};
+  const gan = function (ds, ten) { (ds || []).forEach(function (d) {
+    if (!map[d.time]) map[d.time] = {time:d.time};
+    map[d.time][ten] = d.power_mw; map[d.time][ten + 'Ghi'] = d.ghi_wm2;
+  }); };
+  const mau = ['#1565c0','#e53935','#f39c12','#00a6a6','#d81b60','#795548'];
+  rtModelLines = [];
+  dsKetQua.forEach(function (kq, i) {
+    if (kq.selected) gan(kq.weather_updated, 'updated');
+    const key = 'model' + i;
+    // Qua khu luon giu dung model da phat hanh. Chi model dang chon moi ve
+    // 16 diem tuong lai, nen doi dropdown khong lam mat/doi mau lich su.
+    gan(kq.past_forecast, key);
+    if (kq.selected) gan(kq.latest_forecast, key);
+    rtModelLines.push({key:key, name:kq.model_name || kq.model_id, color:mau[i % mau.length]});
+  });
+  const pad = function (v) { return String(v).padStart(2, '0'); };
+  const homNay = new Date();
+  const batDau = new Date(homNay.getFullYear(), homNay.getMonth(), homNay.getDate(), 5, 0, 0);
+  const cacMoc = Object.keys(map).sort();
+  const cuoiCoDuLieu = cacMoc.length ? new Date(cacMoc[cacMoc.length - 1]) : batDau;
+  const toiThieu = new Date(homNay.getTime() + 4 * 60 * 60 * 1000);
+  const ketThuc = cuoiCoDuLieu > toiThieu ? cuoiCoDuLieu : toiThieu;
+  for (let t = new Date(batDau); t <= ketThuc; t.setMinutes(t.getMinutes() + 15)) {
+    const key = t.getFullYear() + '-' + pad(t.getMonth()+1) + '-' + pad(t.getDate())
+      + 'T' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':00';
+    if (!map[key]) map[key] = {time:key};
+  }
+  return Object.keys(map).sort().map(function (t) { return map[t]; });
+}
+
+function gioiHanKhungRealtime() {
+  rtSoDiem = Math.max(8, Math.min(Math.max(8, rtTatCa.length), rtSoDiem));
+  rtBatDau = Math.max(0, Math.min(Math.max(0, rtTatCa.length - rtSoDiem), rtBatDau));
+}
+
+function veKhungRealtime() {
+  gioiHanKhungRealtime();
+  const ds = rtTatCa.slice(rtBatDau, rtBatDau + rtSoDiem);
+  $('#rt-chart').innerHTML = veRealtime(ds);
+  const max = Math.max(0, rtTatCa.length - rtSoDiem);
+  $('#rt-scroll').max = max;
+  $('#rt-scroll').value = rtBatDau;
+  $('#rt-prev').disabled = rtBatDau <= 0;
+  $('#rt-next').disabled = rtBatDau >= max;
+  $('#rt-range').textContent = ds.length
+    ? String(ds[0].time).replace('T', ' ').slice(0, 16) + ' → '
+      + String(ds[ds.length - 1].time).replace('T', ' ').slice(0, 16)
+    : 'Chưa có dữ liệu';
+
+  const lop = $('#rt-chart svg');
+  if (!lop) return;
+  let x0 = null, batDau0 = 0;
+  lop.addEventListener('pointerdown', function (e) {
+    x0 = e.clientX; batDau0 = rtBatDau; lop.setPointerCapture(e.pointerId);
+    lop.style.cursor = 'grabbing';
+  });
+  lop.addEventListener('pointermove', function (e) {
+    if (x0 === null) return;
+    const rong = Math.max(1, lop.getBoundingClientRect().width);
+    rtBatDau = Math.round(batDau0 - (e.clientX - x0) / rong * rtSoDiem);
+    gioiHanKhungRealtime();
+    $('#rt-scroll').value = rtBatDau;
+  });
+  lop.addEventListener('pointerup', function () { x0 = null; lop.style.cursor = 'grab'; veKhungRealtime(); });
+  lop.addEventListener('wheel', function (e) {
+    e.preventDefault(); zoomRealtime(e.deltaY < 0 ? 0.5 : 2);
+  }, {passive:false});
+}
+
+function zoomRealtime(heSo) {
+  if (!rtTatCa.length) return;
+  const tam = rtBatDau + rtSoDiem / 2;
+  rtSoDiem = Math.round(rtSoDiem * heSo);
+  rtSoDiem = Math.max(8, Math.min(rtTatCa.length, rtSoDiem));
+  rtBatDau = Math.round(tam - rtSoDiem / 2);
+  veKhungRealtime();
+}
+
+$('#rt-prev').addEventListener('click', function () { rtBatDau -= Math.max(1, rtSoDiem / 2); veKhungRealtime(); });
+$('#rt-next').addEventListener('click', function () { rtBatDau += Math.max(1, rtSoDiem / 2); veKhungRealtime(); });
+$('#rt-zoom-in').addEventListener('click', function () { zoomRealtime(0.5); });
+$('#rt-zoom-out').addEventListener('click', function () { zoomRealtime(2); });
+$('#rt-latest').addEventListener('click', function () {
+  rtBatDau = Math.max(0, rtTatCa.length - rtSoDiem); veKhungRealtime();
+});
+$('#rt-scroll').addEventListener('input', function () {
+  rtBatDau = Number(this.value); veKhungRealtime();
+});
+
+function apDungRealtime(dsKetQua, veMoiNhat) {
+  const dangOPhiaMoi = rtBatDau + rtSoDiem >= rtTatCa.length;
+  rtTatCa = napChuoiRealtime(dsKetQua);
+  if (!rtDaDatHomNay && rtTatCa.length) {
+    const n = new Date(), pad = function (v) { return String(v).padStart(2, '0'); };
+    const moc5 = n.getFullYear() + '-' + pad(n.getMonth()+1) + '-' + pad(n.getDate()) + 'T05:00';
+    const i5 = rtTatCa.findIndex(function (d) { return String(d.time).slice(0, 16) >= moc5; });
+    rtBatDau = Math.max(0, i5);
+    rtSoDiem = Math.max(8, rtTatCa.length - rtBatDau);
+    rtDaDatHomNay = true;
+  } else if (dangOPhiaMoi) rtBatDau = Math.max(0, rtTatCa.length - rtSoDiem);
+  veKhungRealtime();
+  const kqMoi = dsKetQua[0] || {};
+  if (veMoiNhat && kqMoi.current) {
+    const d = kqMoi.current;
+    $('#rt-power').textContent = Number(d.power_mw).toFixed(2) + ' MW';
+    $('#rt-ghi').textContent = Number(d.ghi_wm2).toFixed(0) + ' W/m²';
+    $('#rt-temp').textContent = d.temperature_c === null ? '—' : d.temperature_c + ' °C';
+    $('#rt-cloud').textContent = d.cloud_pct === null ? '—' : d.cloud_pct + '%';
+  }
+}
+
+function modelRealtimeDaChon() {
+  const o = document.querySelector('#rt-model-list input:checked');
+  return o ? [o.value] : [];
+}
+
+function capNhatNhanDropdownModel() {
+  const chon = Array.from(document.querySelectorAll('#rt-model-list input:checked'));
+  const ten = chon.map(function (o) { return o.dataset.ten; });
+  $('#rt-model-toggle').textContent = ten.length ? ten[0] : 'Chưa chọn model';
+}
+
+$('#rt-model-toggle').addEventListener('click', function () {
+  const hop = $('#rt-model-dropdown');
+  const mo = !hop.classList.contains('mo-danh-sach');
+  hop.classList.toggle('mo-danh-sach', mo);
+  this.setAttribute('aria-expanded', String(mo));
+});
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('#rt-model-dropdown')) {
+    $('#rt-model-dropdown').classList.remove('mo-danh-sach');
+    $('#rt-model-toggle').setAttribute('aria-expanded', 'false');
+  }
+});
+
+async function napDanhSachModel(modelMoi) {
+  const modelDgCu = $('#dg-model').value;
+  const modelDbCu = $('#db-model').value;
+  const modelRtCu = (document.querySelector('#rt-model-list input:checked') || {}).value || '';
+  const r = await fetch('/api/models?_=' + Date.now(), {cache:'no-store'}), kq = await r.json();
+  rtCatalog = kq.models || [];
+  $('#dg-model').innerHTML = rtCatalog.length ? rtCatalog.map(function (m) {
+    return '<option value="' + thoatThuocTinh(m.id) + '">' + thoat(m.ten) + '</option>';
+  }).join('') : '<option value="">Chưa có model</option>';
+  const modelDgCanChon = modelMoi || modelDgCu;
+  if (modelDgCanChon && rtCatalog.some(function (m) { return m.id === modelDgCanChon; }))
+    $('#dg-model').value = modelDgCanChon;
+  const mDuyet = rtCatalog.find(function (m) { return m.dang_van_hanh; });
+  $('#db-model').innerHTML = '<option value="">'
+    + (mDuyet ? '✔ Mô hình đang vận hành: ' + thoat(mDuyet.ten)
+              : '— Chưa có mô hình được phê duyệt (xem mục 6) —') + '</option>'
+    + rtCatalog.map(function (m) {
+      return '<option value="' + thoatThuocTinh(m.id) + '">' + thoat(m.ten)
+        + (m.dang_van_hanh ? ' (đang vận hành)' : ' (chạy thử nghiệm)') + '</option>';
+    }).join('');
+  const modelDbCanChon = modelMoi || modelDbCu;
+  if (modelDbCanChon && rtCatalog.some(function (m) { return m.id === modelDbCanChon; }))
+    $('#db-model').value = modelDbCanChon;
+  capNhatNutModelHienTai();
+  const modelRtCanChon = modelMoi || modelRtCu;
+  $('#rt-model-list').innerHTML = rtCatalog.length ? rtCatalog.map(function (m, i) {
+    return '<label><input type="radio" name="rt_model" value="' + thoatThuocTinh(m.id) + '" data-ten="'
+      + thoatThuocTinh(m.ten) + '" '
+      + ((modelRtCanChon ? m.id === modelRtCanChon : i === 0) ? 'checked' : '') + '> <span><b>'
+      + thoat(m.ten) + '</b>' + (m.thuat_toan ? '<br><span class="mo">'
+      + thoat(m.thuat_toan) + '</span>' : '') + '</span></label>';
+  }).join('') : '<span class="mo">Chưa có model đã training.</span>';
+  capNhatNhanDropdownModel();
+  document.querySelectorAll('#rt-model-list input').forEach(function (o) {
+    o.addEventListener('change', async function () {
+      capNhatNhanDropdownModel();
+      $('#rt-model-dropdown').classList.remove('mo-danh-sach');
+      $('#rt-model-toggle').setAttribute('aria-expanded', 'false');
+      rtDaDatHomNay = false; await taiLichSuRealtime(); capNhatRealtime();
+    });
+  });
+}
+
+// ---------------------------------------------------------- danh gia model da luu
+let dgTheoNgay = {};
+document.querySelectorAll('#dg-thang input').forEach(function (o) {
+  o.addEventListener('change', function () { o.closest('label').classList.toggle('chon', o.checked); });
+});
+document.querySelectorAll('#dg-nhanh a').forEach(function (a) {
+  a.addEventListener('click', function () {
+    const ds = Array.from(document.querySelectorAll('#dg-thang input'));
+    ds.forEach(function (o) { o.checked = false; });
+    if (a.dataset.dg === 'tat-ca') ds.forEach(function (o) { o.checked = true; });
+    else if (a.dataset.dg !== 'xoa')
+      ds.slice(-parseInt(a.dataset.dg, 10)).forEach(function (o) { o.checked = true; });
+    ds.forEach(function (o) { o.closest('label').classList.toggle('chon', o.checked); });
+  });
+});
+
+$('#dg-nut').addEventListener('click', async function () {
+  const thang = Array.from(document.querySelectorAll('#dg-thang input:checked'))
+    .map(function (o) { return o.value; });
+  if (!$('#dg-model').value || !thang.length) {
+    $('#dg-ket-qua').innerHTML = '<div class="loi">Hãy chọn model và ít nhất một tháng.</div>';
+    return;
+  }
+  this.disabled = true; this.textContent = 'Đang đánh giá…';
+  $('#dg-ket-qua').innerHTML = '<p class="mo">Đang chạy model trên dữ liệu quá khứ…</p>';
+  try {
+    const r = await fetch('/danh-gia-model', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        model_id:$('#dg-model').value, duong_dan:$('#duong-dan').value, thang:thang})});
+    const kq = await r.json(); if (!r.ok || kq.loi) throw new Error(kq.loi || ('HTTP '+r.status));
+    const t=kq.tong_hop, f=function(v,n){return v==null?'—':Number(v).toFixed(n);};
+    let h='<h3>Kết quả — '+thoat(kq.model_name)+'</h3><div class="chi-so">'
+      +'<div class="o nhan-manh"><div class="ten">NMAE</div><div class="gia-tri">'+f(t['NMAE_%'],2)+'%</div></div>'
+      +'<div class="o"><div class="ten">MAE</div><div class="gia-tri">'+f(t.MAE,3)+'</div></div>'
+      +'<div class="o"><div class="ten">RMSE</div><div class="gia-tri">'+f(t.RMSE,3)+'</div></div>'
+      +'<div class="o"><div class="ten">Bias</div><div class="gia-tri">'+f(t.Bias,3)+'</div></div>'
+      +'<div class="o"><div class="ten">R²</div><div class="gia-tri">'+f(t.R2,3)+'</div></div></div>'
+      +'<table><tr><th>Tháng</th><th class="so">Số mẫu</th><th class="so">MAE</th>'
+      +'<th class="so">NMAE</th><th class="so">RMSE</th><th class="so">Bias</th><th class="so">R²</th></tr>';
+    (kq.theo_thang||[]).forEach(function(x){ h+='<tr><td>'+thoat(x.thang)+'</td>'
+      +'<td class="so">'+(x.n==null?'—':Number(x.n).toLocaleString('vi-VN'))+'</td>'
+      +'<td class="so">'+f(x.MAE,3)+'</td><td class="so">'+f(x['NMAE_%'],2)+'%</td>'
+      +'<td class="so">'+f(x.RMSE,3)+'</td><td class="so">'+f(x.Bias,3)+'</td>'
+      +'<td class="so">'+f(x.R2,3)+'</td></tr>'; });
+    dgTheoNgay = kq.theo_ngay || {};
+    const ngay = Object.keys(dgTheoNgay).sort();
+    h += '</table><p class="mo">Biến đầu vào: '+thoat(kq.bien_dau_vao.join(', '))+'</p>';
+    if (ngay.length) {
+      h += '<h3 style="margin-top:24px">Kết quả theo từng ngày</h3>'
+        + '<div class="hang" style="margin-bottom:14px"><div><label>Chọn ngày</label>'
+        + '<select id="dg-chon-ngay">' + ngay.map(function(n){const p=n.split('-');
+          return '<option value="'+n+'">'+p[2]+'/'+p[1]+'/'+p[0]+' — NMAE '
+            +Number(dgTheoNgay[n].nmae).toFixed(2)+'%</option>';}).join('')
+        + '</select></div><div class="nhanh"><a id="dg-ngay-tot">Ngày tốt nhất</a>'
+        + '<a id="dg-ngay-te">Ngày tệ nhất</a></div></div><div id="dg-chi-tiet-ngay"></div>';
+    }
+    $('#dg-ket-qua').innerHTML=h;
+    if (ngay.length) {
+      const hien=function(n){$('#dg-chon-ngay').value=n;veNgay(n,dgTheoNgay,'#dg-chi-tiet-ngay');};
+      $('#dg-chon-ngay').addEventListener('change',function(){hien(this.value);});
+      $('#dg-ngay-tot').addEventListener('click',function(){hien(ngay.reduce(function(a,b){
+        return dgTheoNgay[a].nmae<=dgTheoNgay[b].nmae?a:b;}));});
+      $('#dg-ngay-te').addEventListener('click',function(){hien(ngay.reduce(function(a,b){
+        return dgTheoNgay[a].nmae>=dgTheoNgay[b].nmae?a:b;}));});
+      hien(ngay[0]);
+    }
+  } catch(e) { $('#dg-ket-qua').innerHTML='<div class="loi">'+thoat(e.message)+'</div>'; }
+  finally { this.disabled=false; this.textContent='Chạy đánh giá'; }
+});
+
+async function taiLichSuRealtime() {
+  const ids = modelRealtimeDaChon();
+  if (!ids.length) { $('#rt-status').textContent = 'Hãy chọn ít nhất một model.'; return; }
+  $('#rt-status').textContent = 'Đang tải lịch sử SQLite…';
+  try {
+    const r = await fetch('/realtime/history-all');
+    const tatCa = await r.json();
+    if (!r.ok || tatCa.loi) throw new Error(tatCa.loi || ('HTTP ' + r.status));
+    const ds = tatCa.models || [];
+    ds.forEach(function (kq) { kq.selected = kq.model_id === ids[0]; });
+    // Model moi chua co lich su van can mot hang/de mau cho du bao sap phat hanh.
+    if (!ds.some(function (kq) { return kq.selected; })) {
+      const m = rtCatalog.find(function (x) { return x.id === ids[0]; });
+      ds.push({model_id:ids[0], model_name:m ? m.ten : ids[0], selected:true,
+        past_forecast:[], weather_updated:[], latest_forecast:[]});
+    }
+    apDungRealtime(ds, false);
+    $('#rt-status').textContent = rtTatCa.length ? 'Đã tải lịch sử SQLite. Đang lấy dự báo mới…'
+      : 'Chưa có lịch sử. Đang phát hành lượt dự báo đầu tiên…';
+  } catch (e) {
+    $('#rt-status').textContent = 'Không tải được lịch sử: ' + e.message;
+  }
+}
+
+async function capNhatRealtime() {
+  const ids = modelRealtimeDaChon();
+  if (!ids.length) return;
+  const model = rtCatalog.find(function (m) { return m.id === ids[0]; });
+  $('#rt-status').textContent = 'Đang lấy thời tiết mới và chạy model '
+    + (model ? model.ten : ids[0]) + ' cho 16 điểm tương lai…';
+  try {
+    const r = await fetch('/realtime/update', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({model_id:ids[0]})});
+    const moi = await r.json(); if (!r.ok || moi.loi) throw new Error(moi.loi);
+    const rh = await fetch('/realtime/history-all'), lichSu = await rh.json();
+    const ds = lichSu.models || [];
+    const viTri = ds.findIndex(function (kq) { return kq.model_id === ids[0]; });
+    moi.selected = true;
+    ds.forEach(function (kq) { kq.selected = false; });
+    if (viTri >= 0) ds[viTri] = moi; else ds.push(moi);
+    apDungRealtime(ds, true);
+    $('#rt-status').textContent = 'Đã lấy thời tiết mới và phát hành bằng model '
+      + (moi.model_name || ids[0]) + ' lúc '
+      + String(moi.latest_issued_at || '').replace('T', ' ')
+      + ' · 16 điểm cho 4 giờ tới';
+  } catch (e) { $('#rt-status').textContent += ' · Không phát hành được lượt mới: ' + e.message; }
+}
+
+
+// ---------------------------------------------------------- FR-06 phe duyet
+function tomTatDanhGia(dg) {
+  if (!dg) return '<span class="mo">chưa có kết quả đánh giá</span>';
+  if (dg['NMAE_%'] !== undefined) {
+    return 'NMAE ' + Number(dg['NMAE_%']).toFixed(2).replace('.', ',') + '%'
+      + (dg.MAE !== undefined ? ' · MAE ' + Number(dg.MAE).toFixed(3).replace('.', ',') + ' MW' : '')
+      + (dg.thang_cham ? ' · chấm tháng ' + dg.thang_cham.join(', ') : '')
+      + (dg.cach_cham ? ' · ' + thoat(dg.cach_cham) : '')
+      + (dg.loc_o_sach ? ' · chỉ chấm ô sạch' : '');
+  }
+  if (dg.muc3_hoc_may) {
+    const m3 = dg.muc3_hoc_may, tv = dg.trung_vi_tho || {};
+    return 'Mức 3: MAE ' + Number(m3.MAE_Wm2).toFixed(1).replace('.', ',') + ' W/m²'
+      + (tv.MAE_Wm2 !== undefined ? ' (trung vị: ' + Number(tv.MAE_Wm2).toFixed(1).replace('.', ',') + ')' : '')
+      + ' · cải thiện ' + Number(m3['cai_thien_so_voi_trung_vi_%']).toFixed(1).replace('.', ',') + '%';
+  }
+  return '<span class="mo">' + thoat(JSON.stringify(dg)).slice(0, 120) + '</span>';
+}
+
+function ngayGio(s) { return s ? String(s).replace('T', ' ').slice(0, 16) : '—'; }
+
+async function napVanHanh() {
+  const hop = $('#vh-noi-dung');
+  try {
+    const r = await fetch('/api/van-hanh?_=' + Date.now(), {cache: 'no-store'});
+    const tq = await r.json();
+    let h = '';
+    Object.keys(tq).forEach(function (cn) {
+      const v = tq[cn], d = v.dang_dung;
+      h += '<h3 style="margin-top:20px">' + thoat(cn) + ' — ' + thoat(v.mo_ta) + '</h3>';
+      h += '<table><tr><th>Đang vận hành</th><th>Phê duyệt lúc (UTC)</th><th>Đánh giá</th><th>Ghi chú</th></tr>';
+      h += d ? '<tr><td><b>' + thoat(d.ten || d.model_id) + '</b><br><span class="mo">' + thoat(d.model_id)
+             + '</span></td><td>' + ngayGio(d.phe_duyet_luc) + '</td><td>' + tomTatDanhGia(d.danh_gia)
+             + '</td><td>' + thoat(d.ghi_chu || '') + '</td></tr>'
+           : '<tr><td colspan="4"><b style="color:#c00000">Chưa phê duyệt mô hình nào</b>'
+             + ' — chức năng này đang chạy theo phương án dự phòng.</td></tr>';
+      h += '</table>';
+      h += '<div class="hang" style="margin-top:10px">'
+         + '<div><label>Mô hình ứng viên</label><select class="vh-chon" data-cn="' + thoatThuocTinh(cn)
+         + '" style="min-width:360px">'
+         + (v.ung_vien.length ? v.ung_vien.map(function (u) {
+             return '<option value="' + thoatThuocTinh(u.model_id) + '">' + thoat(u.ten)
+               + ' · ' + ngayGio(u.huan_luyen_luc) + ' · '
+               + ({DANG_VAN_HANH: 'đang vận hành', DA_THAY_THE: 'đã thay thế',
+                   CHUA_PHE_DUYET: 'chưa phê duyệt'}[u.trang_thai_van_hanh] || thoat(u.trang_thai_van_hanh))
+               + '</option>';
+           }).join('') : '<option value="">Chưa có ứng viên</option>')
+         + '</select></div>'
+         + '<div><label>Ghi chú (lý do)</label><input class="vh-ghi-chu" data-cn="' + thoatThuocTinh(cn)
+         + '" style="min-width:260px;padding:7px 9px;border:1px solid #d9d9d9;border-radius:4px"></div>'
+         + '<div><button type="button" class="vh-duyet" data-cn="' + thoatThuocTinh(cn) + '">Phê duyệt</button></div>'
+         + '<div><button type="button" class="vh-quay-lai" data-cn="' + thoatThuocTinh(cn)
+         + '" style="background:#c55a11">Quay lại bản trước</button></div>'
+         + '<div><button type="button" class="vh-xoa" data-cn="' + thoatThuocTinh(cn)
+         + '" style="background:#c00000">Xóa ứng viên đang chọn</button></div>'
+         + '</div>';
+      h += '<div class="mo vh-danh-gia" data-cn="' + thoatThuocTinh(cn) + '" style="margin-top:6px"></div>';
+      if (v.lich_su.length) {
+        h += '<details style="margin-top:8px"><summary class="mo">Lịch sử (' + v.lich_su.length + ' lần gần nhất)</summary>'
+           + '<table><tr><th>Lúc (UTC)</th><th>Hành động</th><th>Mô hình</th><th>Thay cho</th><th>Ghi chú</th></tr>'
+           + v.lich_su.map(function (x) {
+               return '<tr><td>' + ngayGio(x.luc) + '</td><td>' + (x.hanh_dong === 'quay_lai' ? 'Quay lại' : 'Phê duyệt')
+                 + '</td><td>' + thoat(x.model_id) + '</td><td>' + thoat(x.truoc_do || '—')
+                 + '</td><td>' + thoat(x.ghi_chu || '') + '</td></tr>';
+             }).join('') + '</table></details>';
+      }
+    });
+    hop.innerHTML = h;
+    window._vhTongQuan = tq;
+    function hienDanhGia(sel) {
+      const cn = sel.dataset.cn, u = (tq[cn].ung_vien || []).find(function (x) { return x.model_id === sel.value; });
+      document.querySelector('.vh-danh-gia[data-cn="' + cn + '"]').innerHTML =
+        u ? 'Đánh giá của ứng viên: ' + tomTatDanhGia(u.danh_gia)
+            + (u.pham_vi ? ' · học dữ liệu ' + thoat(String(u.pham_vi[0]).slice(0, 10)) + ' → '
+               + thoat(String(u.pham_vi[1]).slice(0, 10)) : '') : '';
+    }
+    document.querySelectorAll('.vh-chon').forEach(function (sel) {
+      sel.addEventListener('change', function () { hienDanhGia(sel); });
+      hienDanhGia(sel);
+    });
+    document.querySelectorAll('.vh-duyet').forEach(function (b) {
+      b.addEventListener('click', function () { guiVanHanh('/van-hanh/phe-duyet', b.dataset.cn, true); });
+    });
+    document.querySelectorAll('.vh-quay-lai').forEach(function (b) {
+      b.addEventListener('click', function () { guiVanHanh('/van-hanh/quay-lai', b.dataset.cn, false); });
+    });
+    // Xoa VINH VIEN: bam hai lan trong 6 giay de tranh bam nham
+    document.querySelectorAll('.vh-xoa').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        const cn = b.dataset.cn, sel = document.querySelector('.vh-chon[data-cn="' + cn + '"]');
+        if (!sel.value) return;
+        if (!b.dataset.choXacNhan) {
+          b.dataset.choXacNhan = '1';
+          b.textContent = 'Bấm lần nữa để XÓA VĨNH VIỄN ' + sel.options[sel.selectedIndex].text.split(' · ')[0];
+          setTimeout(function () { delete b.dataset.choXacNhan; b.textContent = 'Xóa ứng viên đang chọn'; }, 6000);
+          return;
+        }
+        const lyDo = document.querySelector('.vh-ghi-chu[data-cn="' + cn + '"]').value;
+        const r = await fetch('/van-hanh/xoa', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                                body: JSON.stringify({model_id: sel.value, ly_do: lyDo})});
+        const kq = await r.json();
+        if (!r.ok || kq.loi) {
+          delete b.dataset.choXacNhan; b.textContent = 'Xóa ứng viên đang chọn';
+          document.querySelector('.vh-danh-gia[data-cn="' + cn + '"]').innerHTML =
+            '<span style="color:#c00000">' + thoat(kq.loi || 'Lỗi') + '</span>';
+          return;
+        }
+        await napVanHanh();
+        await napDanhSachModel();
+      });
+    });
+  } catch (e) {
+    hop.innerHTML = '<div class="loi">Không tải được thông tin vận hành: ' + thoat(e.message) + '</div>';
+  }
+}
+
+async function guiVanHanh(url, cn, laDuyet) {
+  const sel = document.querySelector('.vh-chon[data-cn="' + cn + '"]');
+  const ghiChu = document.querySelector('.vh-ghi-chu[data-cn="' + cn + '"]').value;
+  const body = {chuc_nang: cn, ghi_chu: ghiChu};
+  if (laDuyet) {
+    if (!sel.value) return;
+    body.model_id = sel.value;
+  }
+  const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                              body: JSON.stringify(body)});
+  const kq = await r.json();
+  if (!r.ok || kq.loi) {
+    document.querySelector('.vh-danh-gia[data-cn="' + cn + '"]').innerHTML =
+      '<span style="color:#c00000">' + thoat(kq.loi || 'Lỗi') + '</span>';
+    return;
+  }
+  await napVanHanh();
+  await napDanhSachModel();
+}
+
+napVanHanh();
+napDanhSachModel().then(function () { return taiLichSuRealtime(); }).then(capNhatRealtime);
+setInterval(capNhatRealtime, 15 * 60 * 1000);
+
+// ---------------------------------------------------------- du lieu may chu
+const COBODULIEU = {{ (tom_tat is not none) | tojson }};
+let hocCuoi = null;
+async function napDuLieu() {
+  try {
+    const r = await fetch('/api/du-lieu?_=' + Date.now(), {cache: 'no-store'}), d = await r.json();
+    if (d.co_bo_du_lieu && !COBODULIEU) { location.reload(); return; }
+    const dem = function (t) { return d.cac_ngay.filter(function (x) { return x.trang_thai === t; }).length; };
+    const o = function (ten, gt) { return '<div class="o"><div class="ten">' + ten
+      + '</div><div class="gia-tri" style="font-size:16px">' + gt + '</div></div>'; };
+    const h = d.hoc_lai || {};
+    $('#dl-chi-so').innerHTML = o('Máy chủ', thoat(d.may_chu)) + o('Ngày đã đọc xong', dem('XONG'))
+      + o('Ngày lỗi', dem('LOI')) + o('Đọc lần cuối', ngayGio(d.doc_cuoi))
+      + o('Tự học lần cuối', ngayGio(h.lan_hoc_cuoi));
+    $('#dl-loi').innerHTML = [d.doc_loi, d.thoi_tiet_loi].filter(Boolean)
+      .map(function (x) { return '<div class="loi">' + thoat(x) + '</div>'; }).join('');
+    $('#dl-tt').textContent = d.dang_lam ? d.dang_lam + '…'
+      : (d.doc_ke_tiep ? 'Lần đọc kế tiếp: ' + ngayGio(d.doc_ke_tiep) : '');
+    $('#dl-doc').disabled = !!d.dang_lam;
+    const TEN = {XONG: 'đã đọc xong', DANG_GHI: 'máy chủ còn đang ghi', LOI: 'lỗi, sẽ thử lại'};
+    $('#dl-bang').innerHTML = '<table><tr><th>Cơ sở dữ liệu</th><th>Trạng thái</th><th class="so">Số phút</th>'
+      + '<th>Đến mốc (giờ quốc tế)</th></tr>' + d.cac_ngay.slice().reverse().map(function (x) {
+        return '<tr><td>' + thoat(x.ten_db) + '</td><td>' + (TEN[x.trang_thai] || '')
+          + (x.loi ? ' — ' + thoat(x.loi) : '') + '</td><td class="so">' + (x.so_phut || '—')
+          + '</td><td>' + ngayGio(x.den_moc_utc) + '</td></tr>'; }).join('') + '</table>';
+    const TT = {THANH_CONG: 'xong', LOI: 'lỗi', DANG_CHAY: 'đang chạy'};
+    $('#ls-lich').innerHTML = '<p>Lần kế tiếp: ' + Object.keys(d.lich_ke_tiep).map(function (c) {
+        return '<b>' + c + '</b> ' + ngayGio(d.lich_ke_tiep[c]); }).join(' · ') + '</p><table><tr><th>Đến hạn</th>'
+      + '<th>Chức năng</th><th>Trạng thái</th><th class="so">Số lần thử</th><th>Lỗi</th></tr>' + d.lich.map(function (x) {
+        return '<tr><td>' + ngayGio(x.den_han) + '</td><td>' + x.chuc_nang + '</td><td>' + (TT[x.trang_thai] || '')
+          + '</td><td class="so">' + x.so_lan_thu + '</td><td>' + thoat(x.loi || '') + '</td></tr>'; }).join('') + '</table>';
+    $('#dl-nk').textContent = d.nhat_ky.join('\n');
+    if (hocCuoi !== null && h.lan_hoc_cuoi !== hocCuoi) { napVanHanh(); napDanhSachModel(); }
+    hocCuoi = h.lan_hoc_cuoi || '';
+  } catch (e) { $('#dl-tt').textContent = 'Mất kết nối với chương trình.'; }
+}
+$('#dl-doc').addEventListener('click', async function () {
+  const r = await fetch('/api/doc-ngay', {method: 'POST'}), k = await r.json();
+  $('#dl-tt').textContent = k.loi || 'Đã yêu cầu đọc…'; setTimeout(napDuLieu, 1500);
+});
+napDuLieu(); setInterval(napDuLieu, 10000);
+
+// ---------------------------------------------------------- lich su du bao
+const so = function (v, n) { return v === null || v === undefined ? '—' : Number(v).toFixed(n).replace('.', ','); };
+const TEN_CD = {van_hanh: 'đã phê duyệt', thu_nghiem: 'thử nghiệm'};
+const TEN_CC = {tu_dong: 'tự động', thu_cong: 'bấm tay'};
+function lsLoc() {
+  return new URLSearchParams({chuc_nang: $('#ls-cn').value, che_do: $('#ls-cd').value,
+                              tu: $('#ls-tu').value, den: $('#ls-den').value}).toString();
+}
+async function napLichSu() {
+  const r = await fetch('/api/lich-su?' + lsLoc(), {cache: 'no-store'}), d = await r.json();
+  if (d.loi) { $('#ls-tong').innerHTML = '<div class="loi">' + thoat(d.loi) + '</div>'; return; }
+  $('#ls-tong').innerHTML = d.tong_hop.length
+    ? '<h3>Sai số thật so với số đo của nhà máy</h3><table><tr><th>Chức năng</th><th>Mô hình</th><th class="so">Số lần</th>'
+      + '<th class="so">Số điểm</th><th class="so">Sai số tuyệt đối trung bình</th><th class="so">Căn bậc hai sai số bình phương</th>'
+      + '<th class="so">Phần trăm công suất lắp đặt</th><th class="so">Lệch trung bình</th></tr>'
+      + d.tong_hop.map(function (x) { return '<tr><td>' + thoat(x.chuc_nang) + '</td><td>' + (TEN_CD[x.che_do] || '')
+        + '</td><td class="so">' + x.so_lan + '</td><td class="so">' + x.n + '</td><td class="so">' + so(x.MAE, 3)
+        + ' MW</td><td class="so">' + so(x.RMSE, 3) + ' MW</td><td class="so">' + so(x['NMAE_%'], 2)
+        + '%</td><td class="so">' + so(x.Bias, 3) + ' MW</td></tr>'; }).join('')
+      + '</table><p class="mo">Chỉ tính ban ngày, số đo sạch, và những mốc nằm sau lúc dự báo. Lệch dương nghĩa là dự báo cao hơn thực tế.</p>'
+    : '<p class="mo">Chưa có dự báo nào ghép được với số đo thật.</p>';
+  $('#ls-bang').innerHTML = d.lan.length
+    ? '<table><tr><th>Lúc dự báo</th><th>Chức năng</th><th>Mô hình</th><th>Cách chạy</th><th>Dự báo cho</th>'
+      + '<th class="so">Sản lượng</th><th class="so">Đã có số đo</th><th class="so">Sai số</th><th></th></tr>'
+      + d.lan.map(function (x) { return '<tr><td>' + ngayGio(x.phat_hanh) + '</td><td>' + thoat(x.chuc_nang) + '</td><td>'
+        + thoat(x.ten_mo_hinh || x.model_id) + ' <span class="mo">(' + (TEN_CD[x.che_do] || '') + ')</span></td><td>'
+        + (TEN_CC[x.cach_chay] || '') + '</td><td>' + ngayGio(x.tu) + ' → ' + ngayGio(x.den) + '</td><td class="so">'
+        + so(x.san_luong_mwh, 1) + ' MWh</td><td class="so">' + x.so_diem_co_do + '/' + x.so_diem + '</td><td class="so">'
+        + (x.chi_so ? so(x.chi_so['NMAE_%'], 2) + '%' : '—') + '</td><td><a href="#" data-lan="' + x.id + '">Xem</a></td></tr>'; }).join('')
+      + '</table>' + (d.tong_lan > d.lan.length ? '<p class="mo">Hiện ' + d.lan.length + ' lần mới nhất trong ' + d.tong_lan
+        + '. Lọc theo ngày hoặc tải bảng CSV để xem đủ.</p>' : '')
+    : '<p class="mo">Chưa có lần dự báo nào trong bộ lọc này.</p>';
+}
+function veDuBaoThucTe(diem) {
+  const W = 1000, Hh = 280, L = 50, R = 14, T = 24, B = 34, pw = W - L - R, ph = Hh - T - B, n = diem.length;
+  const x = function (i) { return L + (n === 1 ? 0 : i * pw / (n - 1)); };
+  const y = function (v) { return T + ph - Math.max(0, Math.min(CAP, v)) / CAP * ph; };
+  const duong = function (k) { let m = true; return diem.map(function (d, i) {
+    if (d[k] === null) { m = true; return ''; }
+    const c = m ? 'M' : 'L'; m = false; return c + x(i).toFixed(1) + ' ' + y(d[k]).toFixed(1); }).join(' '); };
+  let g = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" role="img" aria-label="Dự báo và thực tế">';
+  [0, .25, .5, .75, 1].forEach(function (t) { const v = t * CAP; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v)
+    + '" y2="' + y(v) + '" stroke="#e8e8e8"/><text x="' + (L - 7) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11">' + so(v, 1) + '</text>'; });
+  const buoc = Math.max(1, Math.ceil(n / 9));
+  diem.forEach(function (d, i) { if (i % buoc === 0) g += '<text x="' + x(i) + '" y="' + (Hh - 10)
+    + '" text-anchor="middle" font-size="11">' + d.moc.slice(8, 10) + '/' + d.moc.slice(5, 7) + ' ' + d.moc.slice(11, 16) + '</text>'; });
+  g += '<path d="' + duong('cong_suat_mw') + '" fill="none" stroke="#1f4e79" stroke-width="2.2"/>'
+    + '<path d="' + duong('thuc_te_mw') + '" fill="none" stroke="#c55a11" stroke-width="2.2"/>'
+    + '<text x="' + L + '" y="14" font-size="12" fill="#1f4e79">━ Dự báo (MW)</text><text x="' + (L + 120)
+    + '" y="14" font-size="12" fill="#c55a11">━ Thực tế (MW)</text>';
+  diem.forEach(function (d, i) { g += '<rect x="' + (x(i) - pw / n / 2) + '" y="' + T + '" width="' + pw / n + '" height="' + ph
+    + '" fill="transparent"><title>' + ngayGio(d.moc) + ' | Dự báo ' + so(d.cong_suat_mw, 2) + ' MW | Thực tế '
+    + so(d.thuc_te_mw, 2) + ' MW</title></rect>'; });
+  return g + '</svg>';
+}
+$('#ls-bang').addEventListener('click', async function (ev) {
+  const a = ev.target.closest('a[data-lan]'); if (!a) return; ev.preventDefault();
+  const r = await fetch('/api/lich-su/' + a.dataset.lan), d = await r.json();
+  if (d.loi) { $('#ls-chi-tiet').innerHTML = '<div class="loi">' + thoat(d.loi) + '</div>'; return; }
+  $('#ls-chi-tiet').innerHTML = '<h3>' + thoat(d.chuc_nang) + ' — dự báo lúc ' + ngayGio(d.phat_hanh) + '</h3>'
+    + '<div class="bieu-do">' + veDuBaoThucTe(d.diem) + '</div>'
+    + (d.ket_qua ? '<button type="button" id="ls-day-du" style="margin-top:8px">Mở lại kết quả đầy đủ và Excel</button>' : '');
+  $('#ls-chi-tiet').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  if (d.ket_qua) $('#ls-day-du').addEventListener('click', function () {
+    maCongViec = d.id; veDuBao(d.ket_qua); $('#khoi-ket-qua').style.display = 'block';
+    $('#khoi-ket-qua').scrollIntoView({behavior: 'smooth'}); });
+});
+$('#ls-xem').addEventListener('click', napLichSu);
+$('#ls-csv').addEventListener('click', function () { location.href = '/xuat-lich-su?' + lsLoc(); });
+napLichSu(); setInterval(napLichSu, 5 * 60 * 1000);
+</script>
+</body>
+</html>
