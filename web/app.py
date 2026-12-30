@@ -1030,8 +1030,11 @@ def mo_web(tu_dong=True):
     app.config["TU_DONG"] = tu_dong
     if tu_dong:
         NEN.bat_dau(phat_hanh_4h)
-    print(f"\nTren may nay: http://127.0.0.1:{cong}")
-    print(f"Trong LAN:    http://<dia chi may nay>:{cong}")
+    import api
+    cong_api = api.bat_dau(NEN.log)
+    print(f"\nTrang quan ly: http://127.0.0.1:{cong}   (trong LAN: http://<dia chi may nay>:{cong})")
+    if cong_api:
+        print(f"API chi doc:   http://127.0.0.1:{cong_api}   (tai lieu cho cac ben, can khoa truy cap)")
     print("Nhan Ctrl + C de dung.\n")
     # threaded=True bat buoc: mot luong chay huan luyen, mot luong phuc vu trinh duyet.
     # KHONG bat debug: trang go loi cua Flask cho phep nguoi trong mang chay lenh tren may nay.

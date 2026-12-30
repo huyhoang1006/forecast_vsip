@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài liệu API — {{ ten }}</title>
+<style>
+  body { font: 15px/1.6 "Segoe UI", Roboto, sans-serif; margin: 0; background: #f7f9fb; color: #222; }
+  header { background: #1f4e79; color: #fff; padding: 20px 28px; }
+  header h1 { margin: 0; font-size: 21px; }
+  main { max-width: 980px; margin: 0 auto; padding: 8px 24px 60px; }
+  h2 { font-size: 17px; color: #1f4e79; margin: 30px 0 8px; }
+  pre { background: #1e2a36; color: #e8eef4; padding: 14px 16px; border-radius: 5px; overflow-x: auto; font-size: 13px; }
+  code { font-family: Consolas, monospace; }
+  .cuon { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  th, td { border: 1px solid #d9d9d9; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef3f8; }
+  td code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header><h1>API {{ ten }}</h1></header>
+<main>
+<p>API chỉ cho đọc, trả về JSON. Bản mô tả cho phần mềm đọc (OpenAPI): <a href="/openapi.json">/openapi.json</a></p>
+
+<h2>Khóa truy cập</h2>
+<p>Gửi khóa được cấp trong tiêu đề <code>X-API-Key</code>. Tối đa {{ gh }} lần gọi mỗi phút.</p>
+<p><b>Hãy gọi API từ máy chủ của bạn, không gọi thẳng từ trình duyệt.</b> Khóa đặt trong mã JavaScript của
+trang web thì ai xem trang cũng lấy được.</p>
+<pre><code># Dòng lệnh
+curl -H "X-API-Key: KHOA_CUA_BAN" "{{ goc }}/api/v1/forecast/latest?function=FC-02"
+
+# Python
+import requests
+r = requests.get("{{ goc }}/api/v1/forecast/latest", params={"function": "FC-02"},
+                 headers={"X-API-Key": "KHOA_CUA_BAN"}, timeout=20)
+r.raise_for_status()
+for p in r.json()["points"]:
+    print(p["time"], p["power_mw"])</code></pre>
+
+<h2>Các địa chỉ</h2>
+<div class="cuon"><table>
+<tr><th>Địa chỉ</th><th>Nội dung</th><th>Tham số (đều không bắt buộc)</th></tr>
+{% for d, m, ts in tl %}<tr><td><code>{{ d }}</code></td><td>{{ m }}</td>
+<td>{% for t, mt in ts %}<div><code>{{ t }}</code>: {{ mt }}</div>{% else %}—{% endfor %}</td></tr>
+{% endfor %}</table></div>
+
+<h2>Chức năng dự báo</h2>
+<div class="cuon"><table><tr><th>Mã</th><th>Phạm vi</th></tr>
+{% for m, t in fc.items() %}<tr><td><code>{{ m }}</code></td><td>{{ t }}</td></tr>{% endfor %}</table></div>
+
+<h2>Ý nghĩa các trường</h2>
+<div class="cuon"><table>
+<tr><th>Trường</th><th>Ý nghĩa</th></tr>
+<tr><td><code>time</code></td><td>Mốc thời gian, giờ Việt Nam. Sản lượng tính từ mốc này đến hết bước</td></tr>
+<tr><td><code>power_mw</code></td><td>Công suất, mêgaoát</td></tr>
+<tr><td><code>energy_mwh</code></td><td>Sản lượng trong bước đó, mêgaoát giờ</td></tr>
+<tr><td><code>irradiance_wm2</code></td><td>Bức xạ mặt trời, oát trên mét vuông</td></tr>
+<tr><td><code>actual_…</code></td><td>Số đo thật, để trống (<code>null</code>) khi mốc đó chưa xảy ra hoặc thiếu số đo</td></tr>
+<tr><td><code>issued_at</code></td><td>Lúc dự báo được tạo ra</td></tr>
+<tr><td><code>approved</code></td><td><code>true</code>: mô hình đã được phê duyệt. <code>false</code>: chỉ là dự báo thử nghiệm</td></tr>
+<tr><td><code>expired</code></td><td><code>true</code>: mọi mốc trong lần dự báo này đã trôi qua, không còn là dự báo cho tương lai</td></tr>
+<tr><td><code>stale</code></td><td><code>true</code>: số đo đã cũ hơn 90 phút, không nên hiển thị như số liệu hiện tại</td></tr>
+<tr><td><code>mae_mw</code>, <code>rmse_mw</code></td><td>Sai số tuyệt đối trung bình; căn bậc hai của trung bình bình phương sai số</td></tr>
+<tr><td><code>nmae_percent</code>, <code>bias_mw</code></td><td>Sai số tuyệt đối trung bình chia công suất lắp đặt; độ lệch trung bình, dương là dự báo cao hơn thực tế</td></tr>
+</table></div>
+<p>Giá trị <code>null</code> nghĩa là không có số liệu, không phải bằng 0.</p>
+
+<h2>Khi có lỗi</h2>
+<pre><code>{"error": {"code": 401, "message": "Thiếu khóa, khóa sai hoặc đã bị thu hồi. ..."}}</code></pre>
+<p>400: tham số sai. 401: khóa sai. 404: không tìm thấy, hoặc chưa có dự báo nào được phê duyệt. 429: gọi quá nhiều.
+503: hệ thống chưa có số liệu.</p>
+</main>
+</body>
+</html>

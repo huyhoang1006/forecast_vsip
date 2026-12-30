@@ -22,6 +22,20 @@ chữ), rồi mở trang web tại **http://127.0.0.1:6002**. Nhấn Ctrl + C đ
 
 Muốn chạy không cần người gõ mật khẩu thì đặt biến môi trường `VSIP_MAT_KHAU` trên máy đó.
 
+## API cho các bên ngoài
+
+API chỉ cho đọc, chạy ở cổng riêng **6003** cùng lúc với trang quản lý. Tài liệu để gửi cho các bên:
+`http://<địa chỉ máy này>:6003`. Mỗi bên một khóa truy cập:
+
+```
+python chay.py --tao-khoa-api "Cong ty A"
+python chay.py --xem-khoa-api
+python chay.py --thu-hoi-khoa-api "Cong ty A"
+```
+
+**Chỉ mở cổng 6003 cho bên ngoài. Không bao giờ mở cổng 6002**: trang quản lý không có đăng nhập và
+cho phép xóa, phê duyệt mô hình. API mặc định chỉ trả dự báo của mô hình đã được phê duyệt.
+
 ## Cấu hình: `cau_hinh.json`
 
 - `vi_do`, `kinh_do`: tọa độ nhà máy. **Đang là số gần đúng.**

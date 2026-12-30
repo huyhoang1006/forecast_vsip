@@ -26,5 +26,11 @@
     "FC-04_thu": 2,
     "FC-04_gio": "05:30"
   },
-  "web": {"cong": 6002}
+  "web": {"cong": 6002},
+  "api": {
+    "bat": true,
+    "cong": 6003,
+    "gioi_han_moi_phut": 60,
+    "ten_mien_cho_phep": []
+  }
 }
